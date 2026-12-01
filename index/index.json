@@ -142,6 +142,120 @@
                 "arch": "amd64",
                 "kind": "standalone",
                 "os": "linux",
+                "sha256": "5a3f3bc01000705a30aaf7d01183749d5716f06b5cb51d23c931fdb4cb2cd695",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.5.0/elasticsearch_v0.5.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 28133345,
+                "url": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.5.0/elasticsearch_v0.5.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "2bcbd4e2518778f96c26a6d713fe376ad408fce0d3b33648887395206db22419",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.5.0/elasticsearch_v0.5.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 25904451,
+                "url": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.5.0/elasticsearch_v0.5.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "39e2c9cad29ae96151e0090dc5dcad65940880777af9c521336e1ad1fd20c500",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.5.0/elasticsearch_v0.5.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 30114550,
+                "url": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.5.0/elasticsearch_v0.5.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "d6f495f8faf6a5979a79ba361baadfb0f4ce11f01f342d9a81d33da4826f331d",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.5.0/elasticsearch_v0.5.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 28318523,
+                "url": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.5.0/elasticsearch_v0.5.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-16T18:41:43.977055159Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.5.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.5.0"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "d88ac63dbac09097f436c03c66e5642e075a90f122941f4a8f4179673b36a7f0",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.6.0/elasticsearch_v0.6.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 28292620,
+                "url": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.6.0/elasticsearch_v0.6.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "6266ad53fe4c6a53a0004e1b8e716fa1a712116c5172e77686f3ef4f77c40597",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.6.0/elasticsearch_v0.6.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 26074500,
+                "url": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.6.0/elasticsearch_v0.6.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "f54dbba25f2573f5b2f8b58f64b91999f7aed6dd8bd8cb3a90b0ceede88614df",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.6.0/elasticsearch_v0.6.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 30299301,
+                "url": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.6.0/elasticsearch_v0.6.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "0699ef421775e4e43499ddaf35fe6d12c464daf2f076d992d5c421244758c1f3",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.6.0/elasticsearch_v0.6.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 28497187,
+                "url": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.6.0/elasticsearch_v0.6.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-19T03:01:32.097303123Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.6.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.6.0"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
                 "sha256": "b72f1ba3fc1a2b17862d582ef85d5d82387d87878270c70ada929af309a19dd5",
                 "signature": {
                   "bundleURL": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.6.1/elasticsearch_v0.6.1_linux_amd64.tar.gz.sigstore.json"
@@ -593,6 +707,120 @@
               "predicateType": "https://slsa.dev/provenance/v1"
             },
             "version": "v0.11.0"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "d915af55a5531cdb639909d18936d4be0580e94dd7df8e440396ce34e584be53",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.12.0/file_v0.12.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 14964160,
+                "url": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.12.0/file_v0.12.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "29a23fac63c02581bb0fc5684b24ea55e8b0e794d1d810aeb257719fbdd1a12c",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.12.0/file_v0.12.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 13732387,
+                "url": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.12.0/file_v0.12.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "6fd20c4b80bde139290c4b0883b75de1467c74c71e9d4abee21d70bedb166256",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.12.0/file_v0.12.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 15569674,
+                "url": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.12.0/file_v0.12.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "9a76c328787392ddc403c7603247ee53a950577e7a0ad722828cc926bcb22903",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.12.0/file_v0.12.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 14636421,
+                "url": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.12.0/file_v0.12.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-28T15:59:05.704069274Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.12.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.12.0"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "829a5e5d0fe0e1eaa52c03e6226310d9436efc3aaedc9cfae6dfa405ed7773dc",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.13.0/file_v0.13.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 14991426,
+                "url": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.13.0/file_v0.13.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "f356231fb4209fd54360a8fcfd5e540cf09a373e3af7a53f7212cd5a5eb97016",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.13.0/file_v0.13.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 13757580,
+                "url": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.13.0/file_v0.13.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "2e807018508e481682cecd8cc1b6c3e2bc5275260b10de12f84f66018babd12c",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.13.0/file_v0.13.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 15600215,
+                "url": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.13.0/file_v0.13.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "0395d8b7c0e7738a18461986712f8eb3388690c6fd3a57654d68c96edb9f0408",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.13.0/file_v0.13.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 14666473,
+                "url": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.13.0/file_v0.13.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-11-09T06:28:49.491706089Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-file/releases/download/v0.13.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.13.0"
           }
         ]
       },
@@ -770,6 +998,234 @@
               "predicateType": "https://slsa.dev/provenance/v1"
             },
             "version": "v0.10.7"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "aa9d3a69c1b931e5fc7611ad323c02bd2179844f8abab27da973f593dd8b6f49",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.8/generator_v0.10.8_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 15604826,
+                "url": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.8/generator_v0.10.8_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "44fe49d769f7dd705765f8c3af454e056afcfa11f19823359cd64ca3fc7dc6b0",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.8/generator_v0.10.8_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 14389665,
+                "url": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.8/generator_v0.10.8_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "ebb40d244f2ae8f93fd8e3b2f7c2022b52e4f7084924598c9b5cdc552c11f6dd",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.8/generator_v0.10.8_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 16205789,
+                "url": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.8/generator_v0.10.8_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "6bba9539575c2fcaf1ef790d19cbd305cd8962a9a1a13c4aaaa8189e1160b033",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.8/generator_v0.10.8_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 15303928,
+                "url": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.8/generator_v0.10.8_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-20T06:05:05.247387738Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.8/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.10.8"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "72f3ea918fad8ef6450ee345a377646510d191f5437f286c8f0e70a07c38b23e",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.9/generator_v0.10.9_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 15386479,
+                "url": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.9/generator_v0.10.9_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "66ffc62a028a3e00ac97122446ea1373831140c443ca4d7808b09058d68f9b45",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.9/generator_v0.10.9_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 14179705,
+                "url": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.9/generator_v0.10.9_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "837c41f5f864888a874d0bec0178a62b78cb6c7a6353fadeb3677e95fab0b7ac",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.9/generator_v0.10.9_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 15971942,
+                "url": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.9/generator_v0.10.9_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "f61cde316a88eb6c03a88dba95af173d477ceebbd7c0ecc3696d451a3429e5ea",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.9/generator_v0.10.9_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 15078206,
+                "url": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.9/generator_v0.10.9_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-27T04:02:02.678458803Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.9/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.10.9"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "09d52c8129926cf3a9f7a1a053f1a72a6bd37b1d10a5b06e61280579862d587c",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.10/generator_v0.10.10_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 15596735,
+                "url": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.10/generator_v0.10.10_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "230beb8aa132fc54683d9175affcc4dde042d62758bee7de5b8bb20b64434e0c",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.10/generator_v0.10.10_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 14381201,
+                "url": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.10/generator_v0.10.10_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "cec95a5e32e8b2ca49c3886d4145fcfcb2ce45b4b2dc2fb845f22e7d09468872",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.10/generator_v0.10.10_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 16194724,
+                "url": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.10/generator_v0.10.10_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "1fe36b86ec25ccde33da15557472aa32dee6dc5519c6ae6479cfbb2df7f347ba",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.10/generator_v0.10.10_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 15295191,
+                "url": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.10/generator_v0.10.10_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-27T04:07:39.998198286Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.10.10/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.10.10"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "b1a44f0f9cf6bfb2c469b30807c55165ea5c0f5787be628c8575a54de8407569",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.11.0/generator_v0.11.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 15615283,
+                "url": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.11.0/generator_v0.11.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "06bb4dcd88882618064d0f21b98696c03a4df2e254689fd58301aa0d86ac18a7",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.11.0/generator_v0.11.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 14396416,
+                "url": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.11.0/generator_v0.11.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "b14ff73ecd30cb1aab6b6f38d86de0b5e9f898be57bb4f86fded355b31177088",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.11.0/generator_v0.11.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 16210286,
+                "url": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.11.0/generator_v0.11.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "10c8ea61147a8b52871c6b5e87e0743f9f27f3ec45a5817832f1954bc2ec6568",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.11.0/generator_v0.11.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 15309151,
+                "url": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.11.0/generator_v0.11.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-28T15:58:25.68869583Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-generator/releases/download/v0.11.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.11.0"
           }
         ]
       },
@@ -1068,6 +1524,63 @@
                 "arch": "amd64",
                 "kind": "standalone",
                 "os": "linux",
+                "sha256": "045278b7f4677904f5674e18077fa53ad3e56b8e28600e41900fe7dfa26b1353",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.14.2/kafka_v0.14.2_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18628275,
+                "url": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.14.2/kafka_v0.14.2_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "62fcc2d93aa437757b222be25219dcafad0bb634051fb0902d5de57a81818b64",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.14.2/kafka_v0.14.2_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 17065292,
+                "url": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.14.2/kafka_v0.14.2_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "dcc9fc47be35651628a0f06516e8618a317a8cfad8b403053a0f1258d11b1937",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.14.2/kafka_v0.14.2_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 19399932,
+                "url": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.14.2/kafka_v0.14.2_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "a87d2a61767d47395536b620b0b1dedc5b10b417fbcf12047e7326c5bc5bc19d",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.14.2/kafka_v0.14.2_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 18227054,
+                "url": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.14.2/kafka_v0.14.2_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-20T19:12:33.607686712Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.14.2/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.14.2"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
                 "sha256": "302280c1b284f2b1dd6655c14d3b6325b4f2b91acbdbd953fa2dd07ae10afdad",
                 "signature": {
                   "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.15.0/kafka_v0.15.0_linux_amd64.tar.gz.sigstore.json"
@@ -1175,6 +1688,120 @@
               "predicateType": "https://slsa.dev/provenance/v1"
             },
             "version": "v0.16.0"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "91937db77735affa78d6e9d461b407eafd84de1adfe2bd1b873053a0eca01799",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.17.0/kafka_v0.17.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18643474,
+                "url": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.17.0/kafka_v0.17.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "fa7545a3dec9b3aedb997edd195d9e65bff574053ea197cbdde7f8ce73cb55ae",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.17.0/kafka_v0.17.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 17079286,
+                "url": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.17.0/kafka_v0.17.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "b44a8a0c00f23296c50efa3b10135764a460ce2fb6bff4d1e5fbfd00ae3cc71f",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.17.0/kafka_v0.17.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 19414996,
+                "url": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.17.0/kafka_v0.17.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "cdf933bcf016ab6f8b43ca4f206439a3c087d6846e855b196afb8e0e930a95df",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.17.0/kafka_v0.17.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 18246355,
+                "url": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.17.0/kafka_v0.17.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-28T16:00:45.416694198Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.17.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.17.0"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "aa9e104a7373b0d282cfa6fe5f8aadb9a05ed7ec809f518ec68730b60f2f5265",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.18.0/kafka_v0.18.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 19162182,
+                "url": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.18.0/kafka_v0.18.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "b94fea906ba1ab72abb4409ed5a2e616952b1600ece70bbbf722610145a238bb",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.18.0/kafka_v0.18.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 17585551,
+                "url": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.18.0/kafka_v0.18.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "a7f1cf5c9403f2abc7e9aef20a712e992fd6878484394c91aad27af8fff92b3e",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.18.0/kafka_v0.18.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 19939764,
+                "url": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.18.0/kafka_v0.18.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "2da27352f0d5d5887d7c392324a5097d1b3a38eb1a72382bd53b508c05ac2159",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.18.0/kafka_v0.18.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 18753322,
+                "url": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.18.0/kafka_v0.18.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-11-29T18:31:38.090583357Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.18.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.18.0"
           }
         ]
       },
@@ -1535,6 +2162,63 @@
               "predicateType": "https://slsa.dev/provenance/v1"
             },
             "version": "v0.8.0"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "45ec2b03b2fdfeed6a6e5548866cfc776a878b205c1b2bb70b2d08734cdc1d0f",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-log/releases/download/v0.9.0/log_v0.9.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 14839844,
+                "url": "https://github.com/ConduitIO/conduit-connector-log/releases/download/v0.9.0/log_v0.9.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "34950d5e355261648e89ec17cb542c52437227319c336f58f887c700d07ab836",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-log/releases/download/v0.9.0/log_v0.9.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 13615624,
+                "url": "https://github.com/ConduitIO/conduit-connector-log/releases/download/v0.9.0/log_v0.9.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "d21854b2fe8ee8eb130ab3c60f5809b98e339e4b578f908c56f116a582b0f8dd",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-log/releases/download/v0.9.0/log_v0.9.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 15436061,
+                "url": "https://github.com/ConduitIO/conduit-connector-log/releases/download/v0.9.0/log_v0.9.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "373a0eea80d06ac6cb04eec023b08c81f508eeff5c67a51b50b95f689aceac10",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-log/releases/download/v0.9.0/log_v0.9.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 14512106,
+                "url": "https://github.com/ConduitIO/conduit-connector-log/releases/download/v0.9.0/log_v0.9.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-28T15:58:20.374218039Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-log/releases/download/v0.9.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.9.0"
           }
         ]
       },
@@ -1690,6 +2374,120 @@
                 "arch": "amd64",
                 "kind": "standalone",
                 "os": "linux",
+                "sha256": "803a0fb51b8b6020ef15d89b576392fdc4ade74749eecaada231040991edb22d",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.4.0/mysql_v0.4.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 10531723,
+                "url": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.4.0/mysql_v0.4.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "a960db49f49ca20372d0ad09f8599206d82b7f3a7c1ac8e82430717c0d0d84b7",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.4.0/mysql_v0.4.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 9466012,
+                "url": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.4.0/mysql_v0.4.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "670631cb379e9528ae46131475a1bc2353b2e74fdd085460587433d6fe770523",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.4.0/mysql_v0.4.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 10768478,
+                "url": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.4.0/mysql_v0.4.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "de916e98b3526d680ccc4f9b9ec3e946198ac5c9e67051fa7e1532f396eaf062",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.4.0/mysql_v0.4.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 9976072,
+                "url": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.4.0/mysql_v0.4.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.4",
+            "releasedAt": "2026-10-16T18:38:20.965498949Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.4.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.4.0"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "abebce9318a336e09f8256ba251255c37ab8afb22fba3e4c1b6579e31f7b162a",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.0/mysql_v0.5.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 10623214,
+                "url": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.0/mysql_v0.5.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "c90feed25dfee0ef7c0c7328601debecb75c8c9c1606167ead5d75a6caff5682",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.0/mysql_v0.5.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 9551512,
+                "url": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.0/mysql_v0.5.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "659223639a032b489dc2fddf2e48c40dfe3b232384e72cfbfc10952a15572dd5",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.0/mysql_v0.5.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 10861444,
+                "url": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.0/mysql_v0.5.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "face2afd0d451c429f2a290947bcc86baae53d125c30aa53c9bad2f35f529849",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.0/mysql_v0.5.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 10063635,
+                "url": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.0/mysql_v0.5.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.4",
+            "releasedAt": "2026-10-19T03:00:11.645832436Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.5.0"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
                 "sha256": "5aa5f8250ed7b179b8b6dc4070141b949961fe003d0f466f8386db1e91b550d0",
                 "signature": {
                   "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.1/mysql_v0.5.1_linux_amd64.tar.gz.sigstore.json"
@@ -1740,6 +2538,63 @@
               "predicateType": "https://slsa.dev/provenance/v1"
             },
             "version": "v0.5.1"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "08ffb3b17660be4ef7d57af6faae118168bd46f923d4d28af9aff20a36bcb567",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.2/mysql_v0.5.2_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 10623677,
+                "url": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.2/mysql_v0.5.2_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "6cc4ad5b6abf06f771a60b51443e9982e685a99c11a2b1c949717341ad03979d",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.2/mysql_v0.5.2_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 9553175,
+                "url": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.2/mysql_v0.5.2_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "650f2537600a7d76b38281e81af9712d513690b57db05a25386935c2e377f417",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.2/mysql_v0.5.2_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 10862797,
+                "url": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.2/mysql_v0.5.2_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "366fa57e4735042db6df3c6b4d2518e8a9d474e60d70fb98709d5705ca8c2639",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.2/mysql_v0.5.2_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 10064392,
+                "url": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.2/mysql_v0.5.2_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.4",
+            "releasedAt": "2026-10-20T02:08:01.226934873Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.5.2/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.5.2"
           },
           {
             "artifacts": [
@@ -2231,6 +3086,63 @@
                 "arch": "amd64",
                 "kind": "standalone",
                 "os": "linux",
+                "sha256": "5382c123d3f6a65723f2f79431776cfbf8d933e4ead88d82665e0e4aa3613f32",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.5/postgres_v0.14.5_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 15617492,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.5/postgres_v0.14.5_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "9280788556cb3e8cfdd95875314dd090f7f30d01d88aa34e68c46d97170c492e",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.5/postgres_v0.14.5_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 14411250,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.5/postgres_v0.14.5_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "8d662a993b5cf002cd5a7f4514f0e9389e4e0cd401f2952e6df699e6228135f1",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.5/postgres_v0.14.5_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 16281243,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.5/postgres_v0.14.5_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "580455843a808c039896cf521f3c80f3df73854d2689f45004fdba7e84d84c07",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.5/postgres_v0.14.5_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 15382981,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.5/postgres_v0.14.5_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-20T02:36:09.821258495Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.5/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.14.5"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
                 "sha256": "fc7cbc305d63f01ed5495eb52f33229730644c2842ccc6868d26d25e821c7799",
                 "signature": {
                   "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.6/postgres_v0.14.6_linux_amd64.tar.gz.sigstore.json"
@@ -2288,6 +3200,120 @@
                 "arch": "amd64",
                 "kind": "standalone",
                 "os": "linux",
+                "sha256": "c87fd370c3257c8dadfef1f3d7f47118ff5b9f63b9961b752c79198b7aed77ae",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.7/postgres_v0.14.7_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 15942250,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.7/postgres_v0.14.7_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "f21e6e67962b8a0df534ac4b3300ac649bdd5b42fd33cabf0b67dd7542ab7060",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.7/postgres_v0.14.7_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 14694341,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.7/postgres_v0.14.7_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "8c22beeddddaeb7f90ac7202348a3a02121646035d164f091ebebf13a250befa",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.7/postgres_v0.14.7_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 16626940,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.7/postgres_v0.14.7_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "16e934bfe56b40e7bc407bdec627a38a147179b52e4e8649620b1584812a6fca",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.7/postgres_v0.14.7_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 15692063,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.7/postgres_v0.14.7_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-11-03T16:37:42.435508327Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.14.7/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.14.7"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "20885c2241c703e01673c47e987139c71bf1b832bea9ec4f3e30e3d88986fe6a",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.15.0/postgres_v0.15.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 17521576,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.15.0/postgres_v0.15.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "82c3ea98575b0e373a948b227c539fc5a90576aef245510893aaa54e24ee4141",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.15.0/postgres_v0.15.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 16104344,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.15.0/postgres_v0.15.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "b11fb9ba4d6d1a13cd52c7fd2e36a4bcd462a942ff0bc1f05839f2df8887acb5",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.15.0/postgres_v0.15.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18309026,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.15.0/postgres_v0.15.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "3e2f1e372fdaf1181933f5dc5467b4ae474c6667cd42c043a9bb03f711ba478c",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.15.0/postgres_v0.15.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 17260031,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.15.0/postgres_v0.15.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-16T17:54:32.708418569Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.15.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.15.0"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
                 "sha256": "cece5b54264db399351a324eb4c7b2b78448675e961dfd8f5fe5e8f8d682a629",
                 "signature": {
                   "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.17.1/postgres_v0.17.1_linux_amd64.tar.gz.sigstore.json"
@@ -2338,6 +3364,63 @@
               "predicateType": "https://slsa.dev/provenance/v1"
             },
             "version": "v0.17.1"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "f0dfa4e05f8ccb2017e26eb21cdad8337d01f29f63bc8ad00bf05dc8888384bb",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.17.2/postgres_v0.17.2_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 17727753,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.17.2/postgres_v0.17.2_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "ba8c773b6d9594da69da7f547b912734e58b61e9b9625b74345896598c53970e",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.17.2/postgres_v0.17.2_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 16305401,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.17.2/postgres_v0.17.2_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "ba6b0b1c7ae2286e766bb37efaebd1303991e4a893addba5bdfc5feb2c1e8ae5",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.17.2/postgres_v0.17.2_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18531437,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.17.2/postgres_v0.17.2_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "cd80755efc3ee0100944b3c3c318b9fd5a119981bd5bdd49d5c1e06834608de0",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.17.2/postgres_v0.17.2_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 17467822,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.17.2/postgres_v0.17.2_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-20T02:37:38.797943899Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.17.2/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.17.2"
           },
           {
             "artifacts": [
@@ -2566,6 +3649,519 @@
               "predicateType": "https://slsa.dev/provenance/v1"
             },
             "version": "v0.18.0"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "9e4bcc86ef87f26d170b9b9ba11cd8700bab76d31c5a0bb709b5ebef44dd2a26",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.18.1/postgres_v0.18.1_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 17877786,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.18.1/postgres_v0.18.1_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "757cce48cc9d095cae2f6f25ea507ef250c7e3f5f95a1509e02cd339c7928a13",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.18.1/postgres_v0.18.1_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 16435786,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.18.1/postgres_v0.18.1_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "85e54965de6288cd156f39beb2af863ac98c9794a03071b2015a93bf57442bbe",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.18.1/postgres_v0.18.1_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18686029,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.18.1/postgres_v0.18.1_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "00f2d34c0eae8ce60af1e5f3faad07a4ba6c9825c03549a7a1fa4aa52be3bb49",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.18.1/postgres_v0.18.1_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 17612979,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.18.1/postgres_v0.18.1_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-11-03T17:06:16.025137698Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.18.1/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.18.1"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "29e1815060e5a3b11265387b1a2917a6cebef21719dfbbe61a770483140cfc47",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.19.0/postgres_v0.19.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 17890725,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.19.0/postgres_v0.19.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "e42ff73bf27de0f0413b792a9644d1ea735c2eb94245852c200466406905091d",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.19.0/postgres_v0.19.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 16448887,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.19.0/postgres_v0.19.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "f56d15b38be28222b29fd46dd6beff12cb828f68ac24fd2f5cad8c73a047a6f3",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.19.0/postgres_v0.19.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18696831,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.19.0/postgres_v0.19.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "ff822dba33ed1acbe97caa2da13259226ed72b403d3d891518b81c5926889474",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.19.0/postgres_v0.19.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 17621842,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.19.0/postgres_v0.19.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-28T15:58:20.016020312Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.19.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.19.0"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "0d5839fd790c3f0bbb26efea704acd1623f891f2f15b43bfacfd212371b74bb5",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.20.0/postgres_v0.20.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 17902302,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.20.0/postgres_v0.20.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "19ab480cf1f3343f91904767c4492a673f7f8c003e39371a200b179a31521439",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.20.0/postgres_v0.20.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 16462969,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.20.0/postgres_v0.20.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "e7599f2e4e7a039a3d60e7ba5e1a632cca2b257346cf84f9324257bf974a01bd",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.20.0/postgres_v0.20.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18709801,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.20.0/postgres_v0.20.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "86a93bfd2b255ef7ac00a9ee0bcfb4240fca8384e5689f1a6e1d92efec8cd473",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.20.0/postgres_v0.20.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 17634257,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.20.0/postgres_v0.20.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-11-03T16:11:53.867267615Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.20.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.20.0"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "3b9b125ce2de74e8bb658873ade5b0fb66d7d911d57a861eedb5b794cab51670",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.0/postgres_v0.21.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 17976680,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.0/postgres_v0.21.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "149d5ddb752d3a3e6771cb0e8db35988763360fa35126de3bcd7e31225aedb2f",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.0/postgres_v0.21.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 16531038,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.0/postgres_v0.21.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "57c59ab4de2e8490954ad0455930e3e89c92fd48e3916733fccec889d0b5ed7f",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.0/postgres_v0.21.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18792336,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.0/postgres_v0.21.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "03ee181a4546fef201f9326017452df5a4b68b3212e319e4067ceddca6c4c6b5",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.0/postgres_v0.21.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 17707970,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.0/postgres_v0.21.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-11-11T01:23:20.114117853Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.21.0"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "d9c9b4d879645896045463509df9711cad12e12fdbfc997c7cc1fae73532516c",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.1/postgres_v0.21.1_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18003407,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.1/postgres_v0.21.1_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "952529234a7a8c8fabc9dcae540200ac720fd28db25340622eebab0f5633dbd1",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.1/postgres_v0.21.1_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 16553703,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.1/postgres_v0.21.1_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "bf5bacd1c20cb5f35847a0f3117a8f0b9112b23216fdf5d8da21b577f8137ae1",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.1/postgres_v0.21.1_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18813717,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.1/postgres_v0.21.1_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "2e2dd19f44ef798980908a7def43bd72e2ef71d93dac5fb5d84522bc5951445b",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.1/postgres_v0.21.1_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 17731542,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.1/postgres_v0.21.1_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-11-11T09:24:09.856027326Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.1/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.21.1"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "eae793796347ee7a5022c1a05db6ad33234ae150e24b6fa46ceac80ff8715c42",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.2/postgres_v0.21.2_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18001686,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.2/postgres_v0.21.2_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "2f89cea7e89f3824273cb307e74f377ae7a4edd5068e998724e8ca8e6befc7df",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.2/postgres_v0.21.2_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 16550028,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.2/postgres_v0.21.2_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "db8a0cb767f80ae3d628d8c4deb3049784f06303002ec6291a7fd9e9ed935273",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.2/postgres_v0.21.2_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18813993,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.2/postgres_v0.21.2_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "eb26c70700a146f259940327644de9bec6b5315810a3ef18e491572d577f97ae",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.2/postgres_v0.21.2_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 17732563,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.2/postgres_v0.21.2_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-11-29T02:16:06.674759873Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.21.2/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.21.2"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "aaeab3f5a641694f468b94ce900390614b4cffd249ecfde3d23f4d55ad24b3b0",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.22.0/postgres_v0.22.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18001140,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.22.0/postgres_v0.22.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "ba7a7b88d23ecedf7e49d64bb7be6c5a7df9d228a8a0541a587cdc33b15bcdf2",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.22.0/postgres_v0.22.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 16549912,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.22.0/postgres_v0.22.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "a4c48fff2bacb3cdc7bd52cef0fe15b637e64844c0bc702ec0f9f92d4f8180b5",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.22.0/postgres_v0.22.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18814922,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.22.0/postgres_v0.22.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "cc5c6a604d33f045d24d98f646d6f1c8abc3504f40a39a68cd2d30de95a7c544",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.22.0/postgres_v0.22.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 17731967,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.22.0/postgres_v0.22.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-11-29T18:32:04.74166836Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.22.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.22.0"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "8e36e9e4686d07209e06c19dffc192012d8c26fc93ff13d5c8ae9cfa26929380",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.0/postgres_v0.23.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18009543,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.0/postgres_v0.23.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "3dabcce2ddae6bd1b3908e9473b59a3f025cb42a3eff751161d8c9535781f562",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.0/postgres_v0.23.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 16560439,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.0/postgres_v0.23.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "6370bfc1ed0ffa577189b11a3a9ac34df8443ed3fe139a73e3e61ca320a33570",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.0/postgres_v0.23.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18826714,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.0/postgres_v0.23.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "f4618aec43a5aee4f333f3daee7500b8c2a5cafa077841e972f75dca50c2ccea",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.0/postgres_v0.23.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 17739512,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.0/postgres_v0.23.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-12-01T19:18:26.56418062Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.23.0"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "95ac874206e3bb76cc4a0c377831fcf7417260d869372bc6925a746422de46b2",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.1/postgres_v0.23.1_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18012516,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.1/postgres_v0.23.1_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "ccb87f9a9af3f05530e39f9c913621b33c97587e48df4d65be5afffb63377d8a",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.1/postgres_v0.23.1_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 16562072,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.1/postgres_v0.23.1_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "ec2937ca3c0fd6ace484ca77dcc4d278b725a65e32ff0b1de713ebac1d818d39",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.1/postgres_v0.23.1_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 18830405,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.1/postgres_v0.23.1_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "c644202c1a111427db175c955ee099379d89f77503a6810833558f3c5aff5581",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.1/postgres_v0.23.1_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 17743953,
+                "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.1/postgres_v0.23.1_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-12-01T20:59:57.780603998Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.23.1/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.23.1"
           }
         ]
       },
@@ -2961,6 +4557,63 @@
                 "arch": "amd64",
                 "kind": "standalone",
                 "os": "linux",
+                "sha256": "70d12bb3d753208a5564b5187378a4504ff38eb1ddaffcd4731917a401e2b536",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.11.2/s3_v0.11.2_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 20851986,
+                "url": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.11.2/s3_v0.11.2_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "972fb5377a0102e0e372c9805d08d787264f2dcb32a06986de6d05c1a524691f",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.11.2/s3_v0.11.2_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 19148234,
+                "url": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.11.2/s3_v0.11.2_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "b119e241739bdff88595bd2b68049a51c2144d9fd70545d929fefd51519e16f0",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.11.2/s3_v0.11.2_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 21967061,
+                "url": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.11.2/s3_v0.11.2_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "05217b9d5dab510c502740905fcbfc324e9cfad38d7d6089d98289dcccacdec6",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.11.2/s3_v0.11.2_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 20685489,
+                "url": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.11.2/s3_v0.11.2_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-20T04:01:19.548871647Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.11.2/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.11.2"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
                 "sha256": "ff6cf74c31770a8270eedb7fa5d9537781745060471d6a891db970afa8776e99",
                 "signature": {
                   "bundleURL": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.12.0/s3_v0.12.0_linux_amd64.tar.gz.sigstore.json"
@@ -3011,6 +4664,63 @@
               "predicateType": "https://slsa.dev/provenance/v1"
             },
             "version": "v0.12.0"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "fb2ebd1bf6b45b45a5422deca5a37cedb1b4668c408d6e03176871719654c2d2",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.13.0/s3_v0.13.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 21080149,
+                "url": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.13.0/s3_v0.13.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "14ea81267f81eeafb72ecea19d1a97f0eb82ec86624a6ad75f5b0ecf48aca321",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.13.0/s3_v0.13.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 19361691,
+                "url": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.13.0/s3_v0.13.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "703faf9b9cdd57ab6f29a59be9ae22123fff7e00403ab45c32374571a2e9d8ab",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.13.0/s3_v0.13.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 22215307,
+                "url": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.13.0/s3_v0.13.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "351333cb96f69b2e1e634833ec513184b1f39c04ee6d12b1753fa60e74043309",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.13.0/s3_v0.13.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 20914927,
+                "url": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.13.0/s3_v0.13.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-28T15:57:47.994796386Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.13.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.13.0"
           }
         ]
       },
@@ -3085,8 +4795,8 @@
       }
     ],
     "index": {
-      "timestamp": "2026-11-25T22:07:20Z",
-      "version": 22
+      "timestamp": "2026-12-01T23:38:51Z",
+      "version": 23
     },
     "processors": [
       {
@@ -3165,7 +4875,7 @@
       "role": "root",
       "keyId": "sha256:d657c2717760931c3771ec151e88fc143642b5c73ce79a3665fbf0f37f009795",
       "algorithm": "ed25519",
-      "signature": "ha0pI0b9MmVA9cNfCVpA9jK7fH/ojdUN2JAd9JqWWls6pMDEhP4v0J2BAipex7pVLUabcPNI2m0tq720GDEYAQ=="
+      "signature": "dcw5Y5ANukKu3gyc3Rc8J5WM6Pws7QTnY8h7GAvidPgWMD4U/ONYXalaKvicgTJUniy6IQjMX/PlirHDfR4xCQ=="
     }
   ]
 }
