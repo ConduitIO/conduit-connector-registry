@@ -1,6 +1,6 @@
 module github.com/ConduitIO/conduit-connector-registry
 
-go 1.25.8
+go 1.26.11
 
 require github.com/conduitio/conduit v0.20.0-nightly.20260730.0.20260730153200-b55f9c42693c
 
