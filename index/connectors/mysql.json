@@ -290,6 +290,63 @@
     "predicateType": "https://slsa.dev/provenance/v1"
    },
    "deprecated": false
+  },
+  {
+   "version": "v0.7.0",
+   "releasedAt": "2026-12-04T01:19:11.846350898Z",
+   "minConduitVersion": "0.15.0",
+   "minProtocolVersion": "0.9.4",
+   "artifacts": [
+    {
+     "os": "linux",
+     "arch": "amd64",
+     "kind": "standalone",
+     "url": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.7.0/mysql_v0.7.0_linux_amd64.tar.gz",
+     "sha256": "41c5552f0b90d704eb0385af985cd407f817c3a51868c7fd31d557a365e67946",
+     "size": 10621497,
+     "signature": {
+      "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.7.0/mysql_v0.7.0_linux_amd64.tar.gz.sigstore.json"
+     }
+    },
+    {
+     "os": "linux",
+     "arch": "arm64",
+     "kind": "standalone",
+     "url": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.7.0/mysql_v0.7.0_linux_arm64.tar.gz",
+     "sha256": "01a6ad835fc65962c76d8f8a5198a1c108e3e91bb6eb7d7f39a805af02332b5c",
+     "size": 9555253,
+     "signature": {
+      "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.7.0/mysql_v0.7.0_linux_arm64.tar.gz.sigstore.json"
+     }
+    },
+    {
+     "os": "darwin",
+     "arch": "amd64",
+     "kind": "standalone",
+     "url": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.7.0/mysql_v0.7.0_darwin_amd64.tar.gz",
+     "sha256": "e0909b2d3c091504617f8d66cd68fe23f6e3cb38076648414f09463565072637",
+     "size": 10860416,
+     "signature": {
+      "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.7.0/mysql_v0.7.0_darwin_amd64.tar.gz.sigstore.json"
+     }
+    },
+    {
+     "os": "darwin",
+     "arch": "arm64",
+     "kind": "standalone",
+     "url": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.7.0/mysql_v0.7.0_darwin_arm64.tar.gz",
+     "sha256": "5a68a4ada27a3f4d976d9e6e0fdfb0506e33ed128bc4af8e9884830dd7831814",
+     "size": 10062695,
+     "signature": {
+      "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.7.0/mysql_v0.7.0_darwin_arm64.tar.gz.sigstore.json"
+     }
+    }
+   ],
+   "slsaProvenance": {
+    "bundleURL": "https://github.com/ConduitIO/conduit-connector-mysql/releases/download/v0.7.0/multiple.intoto.jsonl",
+    "predicateType": "https://slsa.dev/provenance/v1"
+   },
+   "deprecated": false
   }
  ]
 }

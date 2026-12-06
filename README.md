@@ -7,8 +7,8 @@ static web UI. TUF-lite signed, cosign/SLSA-verified.
 
 ```text
 conduit-connector-registry/
-  index/     # the signed index (index.json) + schema. Currently a scaffold — see index/README.md
-             # for what's real today vs. what ships with the trust-core bootstrap.
+  index/     # the root-signed index (index.json), its schema, the per-entry source files it is
+             # assembled from, and the entry CI. See index/README.md.
   web/       # the public web UI: an Astro (static output) + React-islands site, generated
              # entirely at build time from index/index.json. No backend, no client-side
              # fetch-and-render. See web/README.md (or the PR that introduced it) for the
@@ -20,11 +20,14 @@ One GitHub Pages deployment serves both the human-facing site and the machine-re
 
 ## Status
 
-Both directories are scaffolds today. `index/index.json` is an unsigned fixture (a copy of
-`ConduitIO/conduit`'s frozen `sample-index.json`) until the trust-core bootstrap generates a real
-root key and signs a real index. `web/` builds and deploys against that fixture now, with its
-signature-verification step stubbed and clearly flagged — see `index/README.md` and
-`web/src/lib/verifyIndex.ts` for exactly what's real vs. pending.
+`index/index.json` is the live index: 18 connectors and 2 processors, assembled from
+`index/connectors/*.json` and `index/processors/*.json` and root-signed by the `index-sign` workflow
+with the ceremony key held in the `registry-signing` Environment. `conduit connectors install`
+verifies that signature against the root key embedded in the client.
+
+`web/` builds from the same file. Its build checks the envelope's structure but does not yet verify
+the root signature itself: that step is stubbed and flagged in `web/src/lib/verifyIndex.ts`. See
+`index/README.md` for how an entry is added and signed, and what is still missing.
 
 ## What a listing does and does not attest
 
