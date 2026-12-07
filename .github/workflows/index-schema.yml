@@ -15,8 +15,9 @@ name: index-schema
 # check_append_only.py compares the entry files with the base: a pull request's
 # base branch tip (the checkout is the merge commit, so the diff is the pull
 # request's net effect), or the previous tip of main on a push. Adding or
-# removing a label re-runs the job, because the `registry/allow-unyank` label is
-# the opt-in for an intended un-yank or removal.
+# removing a label re-runs the job, because the `registry/allow-unyank` and
+# `registry/allow-tier-change` labels are the opt-ins for an intended un-yank or
+# removal and an intended tier change.
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
@@ -51,14 +52,16 @@ jobs:
       - name: Validate
         run: python index/ci/validate_entries.py
 
-      # Fails when the change removes a published version or entry file, or
-      # removes `yanked`, a `deprecated: true` or a `revocation` (registry #129
-      # un-yanked six SEV-0 kafka versions and every other check was green).
-      # Fails closed when the base cannot be read.
+      # Fails when the change duplicates a version (never waivable), removes a
+      # published version or entry file, removes or invalidates `yanked`, drops
+      # a `deprecated: true` or a `revocation` (registry #129 un-yanked six SEV-0
+      # kafka versions and every other check was green), or removes or changes
+      # a top-level `tier`. Fails closed when the base cannot be read.
       - name: Published versions are append-only and yanks stay
         env:
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           INDEX_ALLOW_UNYANK: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'registry/allow-unyank') }}
+          INDEX_ALLOW_TIER_CHANGE: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'registry/allow-tier-change') }}
         run: python index/ci/check_append_only.py "$BASE_SHA"
 
       # Network check: reads specification.name from connector.yaml (or the

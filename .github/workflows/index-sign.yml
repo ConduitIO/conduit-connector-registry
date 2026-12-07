@@ -121,6 +121,18 @@ on:
         # liveness document ever ships (v0.21), it gets its own workflow.
         options: [root]
         default: root
+      allow-unyank:
+        # Waives check_append_only.py's un-yank findings (a removed version or
+        # entry file, a removed or invalid yank, a dropped deprecation or
+        # revocation) for this signing. Set it only when the pull request that
+        # made the change carried the registry/allow-unyank label.
+        description: 'sign although a published version was removed or un-yanked (registry/allow-unyank was approved on the PR)'
+        type: boolean
+        default: false
+      allow-tier-change:
+        description: 'sign although a top-level tier was removed or changed (registry/allow-tier-change was approved on the PR)'
+        type: boolean
+        default: false
 permissions:
   contents: read   # push to main is done with the deploy key, not GITHUB_TOKEN
   actions: write   # dispatch deploy.yml after committing the re-signed index
@@ -148,6 +160,8 @@ jobs:
           # No token is left in .git/config. The push authenticates with the
           # deploy key in the push step only.
           persist-credentials: false
+          # check_append_only.py --signed-base walks index/index.json's history.
+          fetch-depth: 0
 
       # Validate the entry files before the root key touches them. A pull
       # request runs the same check (index-schema.yml), but an entry pushed
@@ -161,6 +175,17 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check --require-hashes -r index/ci/requirements.txt
           python index/ci/validate_entries.py
+
+      # Compare the entries about to be signed with the ones the current root
+      # signature covers: the commit that wrote index/index.json as it is now.
+      # The deploy key can push to main past the pull-request ruleset, so the
+      # PR-time check (index-schema.yml) is not enough at the trust boundary.
+      # Fails closed when that commit cannot be found; no HEAD~1 fallback.
+      - name: Published versions are append-only and yanks stay (since the last signing)
+        env:
+          INDEX_ALLOW_UNYANK: ${{ inputs.allow-unyank }}
+          INDEX_ALLOW_TIER_CHANGE: ${{ inputs.allow-tier-change }}
+        run: python index/ci/check_append_only.py --signed-base
 
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
