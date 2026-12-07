@@ -1,8 +1,8 @@
-
 # Go build artifacts
 /index-sign
 cmd/index-sign/index-sign
 index/*.tmp
+__pycache__/
 
 # Local Pages-artifact staging (deploy.yml publishes this; never committed)
 .pages/
