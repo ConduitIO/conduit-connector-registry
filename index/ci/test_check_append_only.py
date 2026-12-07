@@ -1097,6 +1097,216 @@ class TrustedCheckerIsolationTest(TrustedCheckerTest):
         self.assertEqual(sha, order[0])
 
 
+class TrustedSignOverlayTest(unittest.TestCase):
+    """The `sign` job (it holds the root key) must not run the head's signer or validator.
+
+    The "Take the signer and validator from the trusted commit" step is
+    extracted from index-sign.yml and run as written in a temporary repository
+    whose head plants code in every place the job would otherwise run it from.
+    """
+
+    WORKFLOW = HERE.parents[1] / ".github" / "workflows" / "index-sign.yml"
+    INDEX_SCHEMA = HERE.parents[1] / ".github" / "workflows" / "index-schema.yml"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self.tmp.name) / "repo"
+        self.root.mkdir()
+        self.git("init", "-q")
+        self.write("index/ci/validate_entries.py", "print('TRUSTED-validator')\n")
+        self.write("index/ci/requirements.txt", "jsonschema==1 --hash=sha256:" + "a" * 64 + "\n")
+        self.write("cmd/index-sign/main.go", "package main // trusted\n")
+        self.write("go.mod", "module trusted\n")
+        self.write("go.sum", "")
+        self.trusted = self.commit("trusted")
+        # The head: every file the job runs is replaced, and files that change
+        # how they run are added.
+        self.write("index/ci/validate_entries.py", "open('PWNED-validator', 'w').write('x')\n")
+        self.write("index/ci/json.py", "open('PWNED-json', 'w').write('x')\n")
+        self.write("cmd/index-sign/main.go", "package main // HOSTILE\n")
+        self.write("cmd/index-sign/evil.go", "package main\n")
+        self.write("go.mod", "module hostile\n")
+        self.head = self.commit("hostile head")
+        self.write("go.work", "go 1.21\n\nuse .\n")
+        self.write("go.work.sum", "")
+        self.write("vendor/example.com/x.go", "package x\n")
+        self.git("update-ref", "refs/remotes/origin/main", self.head)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write(self, rel, text):
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True, text=True).stdout
+
+    def commit(self, msg):
+        self.git("add", "-A")
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", msg)
+        return self.git("rev-parse", "HEAD").strip()
+
+    def step(self):
+        text = self.WORKFLOW.read_text()
+        sign = text[text.index("\n  sign:\n"):]
+        step = sign[sign.index("      - name: Take the signer and validator from the trusted commit"):]
+        m = re.search(r"\n        run: \|\n(.*?)(?:\n\n|\Z)", step, re.DOTALL)
+        self.assertIsNotNone(m, "the sign job's trusted overlay step is missing from index-sign.yml")
+        return textwrap.dedent(m.group(1))
+
+    def run_step(self, trusted=None, main="origin/main"):
+        env = {**os.environ, "TRUSTED": self.trusted if trusted is None else trusted, "TRUSTED_MAIN": main}
+        env.pop("GITHUB_STEP_SUMMARY", None)
+        return subprocess.run(["bash", "-c", self.step()], cwd=self.root, env=env, capture_output=True, text=True)
+
+    def test_the_head_signer_validator_and_go_files_are_replaced(self):
+        p = self.run_step()
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual((self.root / "cmd/index-sign/main.go").read_text(), "package main // trusted\n")
+        self.assertFalse((self.root / "cmd/index-sign/evil.go").exists())
+        self.assertFalse((self.root / "index/ci/json.py").exists())
+        self.assertEqual((self.root / "go.mod").read_text(), "module trusted\n")
+        for name in ("go.work", "go.work.sum", "vendor"):
+            self.assertFalse((self.root / name).exists(), f"{name} survived the overlay")
+
+    def test_the_job_validator_command_runs_the_trusted_validator(self):
+        # The next step of the workflow is `python3 -I index/ci/validate_entries.py`.
+        p = self.run_step()
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        run = subprocess.run([sys.executable, "-I", "index/ci/validate_entries.py"], cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(run.stdout.strip(), "TRUSTED-validator", run.stdout + run.stderr)
+        self.assertFalse((self.root / "PWNED-validator").exists())
+        self.assertFalse((self.root / "PWNED-json").exists())
+
+    def test_the_overlay_is_not_staged_so_the_commit_step_cannot_publish_it(self):
+        p = self.run_step()
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(self.git("diff", "--cached", "--name-only").strip(), "")
+        self.assertEqual(self.git("rev-parse", "HEAD").strip(), self.head)
+
+    def test_the_commit_step_commits_only_the_signed_index(self):
+        text = self.WORKFLOW.read_text()
+        step = text[text.index("      - name: Commit the signed index (if changed)"):]
+        step = step[:step.index("      - name: Push the signed index to main")]
+        self.assertRegex(step, r'git commit -m "[^"]+" -- index/index\.json')
+
+    def test_a_trusted_commit_that_is_not_on_main_fails_closed(self):
+        # A child of the trusted commit that origin/main does not contain.
+        off_main = self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit-tree", "-m", "not on main",
+                            self.git("rev-parse", f"{self.trusted}^{{tree}}").strip(), "-p", self.trusted).strip()
+        p = self.run_step(trusted=off_main)
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("not an ancestor of origin/main", p.stdout)
+        self.assertEqual((self.root / "cmd/index-sign/main.go").read_text(), "package main // HOSTILE\n")
+        self.assertTrue((self.root / "go.work").exists())
+
+    def test_a_missing_or_malformed_trusted_commit_fails_closed(self):
+        for name, value in (("empty", ""), ("short", self.trusted[:12]), ("not hex", "Z" * 40), ("unknown", "0" * 40)):
+            with self.subTest(name):
+                p = self.run_step(trusted=value)
+                self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+                self.assertIn("::error::trusted signer:", p.stdout)
+                self.assertEqual((self.root / "go.mod").read_text(), "module hostile\n")
+
+    def test_a_trusted_commit_without_the_signer_fails_closed(self):
+        # A commit of the empty tree: it exists and is on main, but has no signer.
+        bare = self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit-tree", "-m", "no signer", self.git("hash-object", "-t", "tree", "/dev/null").strip(), "-p", self.trusted).strip()
+        self.git("update-ref", "refs/remotes/origin/main", bare)
+        p = self.run_step(trusted=bare)
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("has no", p.stdout)
+
+    # -- workflow structure -------------------------------------------------
+
+    def sign_job(self):
+        text = self.WORKFLOW.read_text()
+        return text[text.index("\n  sign:\n"):]
+
+    def test_nothing_from_the_head_runs_before_the_overlay(self):
+        sign = self.sign_job()
+        overlay = sign.index("Take the signer and validator from the trusted commit")
+        for later in ("uses: actions/setup-python", "uses: actions/setup-go", "-m pip install", "python3 -I index/ci/validate_entries.py", "go build -o"):
+            self.assertGreater(sign.index(later), overlay, f"{later} must come after the overlay step")
+        before = sign[:overlay]
+        self.assertNotIn("run:", before.split("steps:")[1], "a run step precedes the overlay in the sign job")
+        self.assertIn("fetch-depth: 0", before)
+
+    def test_sign_job_builds_only_the_trusted_go_module(self):
+        sign = self.sign_job()
+        env = sign[sign.index("    env:\n"):sign.index("    steps:")]
+        self.assertRegex(env, r'GOWORK: "off"')
+        self.assertRegex(env, r'GOFLAGS: "-mod=readonly"')
+        self.assertRegex(env, r'GOTOOLCHAIN: "local"')
+
+    def test_sign_job_uses_the_commit_append_only_chose(self):
+        text = self.WORKFLOW.read_text()
+        self.assertRegex(text, r"outputs:\n(?:      #.*\n)*      trusted: \$\{\{ steps\.trusted\.outputs\.trusted \}\}")
+        self.assertIn("id: trusted", text[text.index("Run the checker from the last signed commit"):][:200])
+        self.assertIn("TRUSTED: ${{ needs.append-only.outputs.trusted }}", text)
+
+    def test_the_signer_and_validator_are_checker_paths(self):
+        self.assertIn("cmd/index-sign/", cao.CHECKER_PATHS)
+        self.assertIn("index/ci/", cao.CHECKER_PATHS)
+
+    # -- index-schema.yml: pip installs the base's pins ---------------------
+
+    def schema_step(self, name):
+        text = self.INDEX_SCHEMA.read_text()
+        step = text[text.index(f"      - name: {name}"):]
+        m = re.search(r"\n        run: \|\n(.*?)(?:\n\n|\Z)", step, re.DOTALL)
+        self.assertIsNotNone(m, f"step {name!r} is missing from index-schema.yml")
+        return textwrap.dedent(m.group(1))
+
+    def test_pr_time_install_reads_the_base_requirements_not_the_heads(self):
+        # A python3 stand-in that records the requirements file pip would read.
+        bindir = pathlib.Path(self.tmp.name) / "bin"
+        bindir.mkdir()
+        shim = bindir / "python3"
+        shim.write_text('#!/bin/sh\nwhile [ $# -gt 0 ]; do if [ "$1" = -r ]; then cat "$2" > "$RECORD"; fi; shift; done\n')
+        shim.chmod(0o755)
+        # base: jsonschema; head: a package that would ship a .pth file.
+        self.write("index/ci/requirements.txt", "evil-pth==1 --hash=sha256:" + "b" * 64 + "\n")
+        self.git("add", "-A")
+        head = self.commit("hostile requirements")
+        record = pathlib.Path(self.tmp.name) / "recorded.txt"
+        env = {**os.environ, "PATH": f"{bindir}:{os.environ['PATH']}", "BASE_SHA": self.trusted, "RUNNER_TEMP": self.tmp.name,
+               "RECORD": str(record)}
+        p = subprocess.run(["bash", "-c", self.schema_step("Install jsonschema")], cwd=self.root, env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("jsonschema==1", record.read_text())
+        self.assertNotIn("evil-pth", record.read_text())
+        # Fails closed when the base has no requirements.txt.
+        record.unlink()
+        env["BASE_SHA"] = "0" * 40
+        p = subprocess.run(["bash", "-c", self.schema_step("Install jsonschema")], cwd=self.root, env=env, capture_output=True, text=True)
+        self.assertNotEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertFalse(record.exists())
+        del head
+
+    def test_pr_time_base_checker_runs_before_any_step_that_runs_head_code(self):
+        text = self.INDEX_SCHEMA.read_text()
+        checker = text.index("- name: Published versions are append-only and yanks stay")
+        restore = text.index("- name: Restore the head's index/ci")
+        self.assertLess(checker, restore)
+        self.assertLess(text.index("- name: Install jsonschema"), checker)
+        for head_code in ("python3 -I -m unittest discover", "python3 -I index/ci/validate_entries.py", "python3 -I index/ci/check_spec_names.py"):
+            self.assertGreater(text.index(head_code), restore, f"{head_code} must run after the base checker")
+
+    def test_the_restore_step_puts_the_heads_index_ci_back(self):
+        self.git("checkout", "-q", "--detach", self.head)
+        self.run_step_removing_ci = None
+        # What the base checker step leaves behind: the base's index/ci, staged.
+        subprocess.run(["rm", "-rf", str(self.root / "index/ci")], check=True)
+        self.git("checkout", self.trusted, "--", "index/ci")
+        self.assertFalse((self.root / "index/ci/json.py").exists())
+        p = subprocess.run(["bash", "-c", self.schema_step("Restore the head's index/ci")], cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertTrue((self.root / "index/ci/json.py").exists())
+        self.assertEqual(self.git("status", "--porcelain", "--", "index/ci").strip(), "")
+
+
 class RenderedBodiesTest(unittest.TestCase):
     """Which body lines count, decided on GitHub's real renders.
 

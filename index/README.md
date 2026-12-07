@@ -39,11 +39,14 @@ processors (`ai.chunk` and `ai.embed`).
    (no checkout or script directory on `sys.path`), the overlay deletes a head `go.work`, `go.work.sum` and
    `vendor/` and the job builds with `GOWORK=off GOFLAGS=-mod=readonly`, and the signing commit is
    chosen in topological order and must be an ancestor of `origin/main`. Each changed checker
-   file (`index/ci`, `cmd/index-verify`, `index-sign.yml`, `index-schema.yml`, `go.mod`, `go.sum`)
+   file (`index/ci`, `cmd/index-verify`, `cmd/index-sign`, `index-sign.yml`, `index-schema.yml`, `go.mod`, `go.sum`)
    is a finding that needs the `registry/allow-checker-change` label and an
    `allow-checker-change: <path>` body line on the merged PR of every commit that touched it, and
    is listed in the run summary. `index-schema.yml` likewise runs the base branch's copy of
-   `check_append_only.py`. What stays unprotected is this workflow file at the dispatch SHA: the
+   `check_append_only.py`, installs the base's `requirements.txt` and runs it before any step that runs the
+   head's code. The `sign` job (which holds the root key) takes `cmd/index-sign`, `index/ci`, `go.mod` and
+   `go.sum` from the same trusted commit; a change to the signer or validator therefore takes effect for
+   signing one signing cycle after it merges. What stays unprotected is this workflow file at the dispatch SHA: the
    approver reads its diff since the signing commit. A finding is waived only if the commit that
    introduced it came from a merged pull request with the matching label and body line. The signing job
    then waits for the `registry-signing` Environment's required reviewer, re-runs the entry

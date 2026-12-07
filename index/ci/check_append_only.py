@@ -34,7 +34,7 @@ Tier findings, waived by the `registry/allow-tier-change` label
 Checker findings, waived by the `registry/allow-checker-change` label
 (INDEX_ALLOW_CHECKER_CHANGE=true):
 - a file in CHECKER_PATHS differs from the base (index/ci, cmd/index-verify,
-  index-sign.yml, index-schema.yml, go.mod, go.sum). The check that sees this
+  cmd/index-sign, index-sign.yml, index-schema.yml, go.mod, go.sum). The check that sees this
   must be the base's copy, not the head's, or the edit could remove the
   finding: the workflows run the base copy against the head's data.
 
@@ -116,6 +116,7 @@ DIRECTIVE_RE = re.compile(r"^[ \t]*(allow-unyank|allow-tier-change|allow-checker
 CHECKER_PATHS = (
     "index/ci/",
     "cmd/index-verify/",
+    "cmd/index-sign/",
     ".github/workflows/index-sign.yml",
     ".github/workflows/index-schema.yml",
     "go.mod",
