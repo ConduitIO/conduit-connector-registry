@@ -31,11 +31,18 @@ processors (`ai.chunk` and `ai.embed`).
    ungated first job verifies the root signatures of the local `index.json` and of the published
    index (`cmd/index-verify`, `index.Verify` with the pinned root key), refuses a local
    `index.version` older than the published one, and runs `check_append_only.py` against both
-   signed payloads. The run summary lists its findings and any change to the checker (`index/ci`,
-   `cmd/index-verify`, `index-sign.yml`, `go.mod`, `go.sum`) since the oldest commit carrying the
-   published payload. The checker reports on itself, so the approver also reads the dispatch
-   SHA's diff since that commit. A finding is waived only if the commit that introduced it came from a merged
-   pull request with the matching label and body line. The signing job
+   signed payloads. That job does not run the head's copy of the checker: it replaces `index/ci`,
+   `cmd/index-verify`, `go.mod` and `go.sum` with the copy from the commit that signed the published
+   index (the tree the last approved signing ran; before the first signing after the audit existed,
+   from the pinned `TRUSTED_BOOTSTRAP` commit) and runs it against the head's entry files, so a
+   change to the checker is judged by the checker as it was before the change. Each changed checker
+   file (`index/ci`, `cmd/index-verify`, `index-sign.yml`, `index-schema.yml`, `go.mod`, `go.sum`)
+   is a finding that needs the `registry/allow-checker-change` label and an
+   `allow-checker-change: <path>` body line on the merged PR of every commit that touched it, and
+   is listed in the run summary. `index-schema.yml` likewise runs the base branch's copy of
+   `check_append_only.py`. What stays unprotected is this workflow file at the dispatch SHA: the
+   approver reads its diff since the signing commit. A finding is waived only if the commit that
+   introduced it came from a merged pull request with the matching label and body line. The signing job
    then waits for the `registry-signing` Environment's required reviewer, re-runs the entry
    validation, assembles the payload, root-signs it with the ceremony key, and pushes the signed `index.json`
    to `main` with the `registry-sign-deploy` deploy key. Merging an entry changes nothing a client

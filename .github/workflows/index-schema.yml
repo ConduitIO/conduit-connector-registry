@@ -17,7 +17,8 @@ name: index-schema
 # request's net effect), or the previous tip of main on a push. Adding or
 # removing a label re-runs the job, because the `registry/allow-unyank` and
 # `registry/allow-tier-change` labels are the opt-ins for an intended un-yank or
-# removal and an intended tier change.
+# removal and an intended tier change, and `registry/allow-checker-change` for
+# a change to the checker itself (the base's copy of the checker judges it).
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled, edited]
@@ -68,8 +69,20 @@ jobs:
           # GitHub's renderer (POST /markdown) decides whether a body line is
           # visible; the read-only job token is enough. Without it nothing is
           # waived.
+          INDEX_ALLOW_CHECKER_CHANGE: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'registry/allow-checker-change') }}
           GH_TOKEN: ${{ github.token }}
-        run: python index/ci/check_append_only.py "$BASE_SHA"
+        # The checker that judges a change to the checker must not be the
+        # changed one: run the base revision's copy against this checkout's
+        # entry files. The base's copy reads the head's data and git history;
+        # a change to index/ci, cmd/index-verify, the two index workflows,
+        # go.mod or go.sum is itself a finding (label
+        # registry/allow-checker-change plus `allow-checker-change: <path>`
+        # lines). A base without the checker fails the step.
+        run: |
+          set -euo pipefail
+          git show "$BASE_SHA:index/ci/check_append_only.py" > "$RUNNER_TEMP/check_append_only_base.py"
+          cp "$RUNNER_TEMP/check_append_only_base.py" index/ci/check_append_only.py
+          python index/ci/check_append_only.py "$BASE_SHA"
 
       # Network check: reads specification.name from connector.yaml (or the
       # recorded Go spec source) at every listed release tag and compares it

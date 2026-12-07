@@ -155,11 +155,25 @@ jobs:
   # a body line naming it (`allow-unyank: kafka v0.14.1`,
   # `allow-tier-change: elasticsearch`); a direct push, the deploy key or an
   # admin bypass cannot waive one, and a lookup failure fails the job. The
-  # summary also lists any change to the checker itself (index/ci,
-  # cmd/index-verify, this workflow, go.mod, go.sum) since the oldest commit
-  # carrying the published payload. The checker reports on itself, so a
-  # deliberate edit of check_append_only.py can hide from that listing: the
-  # approver also reads the dispatch SHA's diff since the signing commit. There are no
+  # summary also lists any change to the checker itself (CHECKER_PATHS in
+  # check_append_only.py: index/ci, cmd/index-verify, this workflow,
+  # index-schema.yml, go.mod, go.sum) since the oldest commit carrying the
+  # published payload, and each changed file is a finding that needs the
+  # registry/allow-checker-change label and an `allow-checker-change: <path>`
+  # body line on every commit's merged PR, like any other waiver.
+  #
+  # TRUST: the checker must not be code that is under audit. A pull request
+  # that edits check_append_only.py could otherwise change what it reports
+  # about that same edit. So this job does not run the head's copy of index/ci,
+  # cmd/index-verify, go.mod or go.sum. It replaces them with the copy from the
+  # commit that signed the published index (the tree the last approved
+  # signing ran), or from TRUSTED_BOOTSTRAP when that commit predates it, and
+  # runs that copy against the head's entry files. A pull request that changes
+  # the checker is judged by the checker as it was before the change.
+  # TRUSTED_BOOTSTRAP is the merged #130 checker, the first one with the audit;
+  # it is not used once a signing commit carries a newer checker. The
+  # remaining root of trust is this workflow file at the dispatch SHA, which
+  # the approver reads (it is in CHECKER_PATHS, so it is listed). There are no
   # dispatch inputs that waive anything.
   append-only:
     runs-on: ubuntu-latest
@@ -173,6 +187,77 @@ jobs:
           # A waiver walks each entry file's history to the commit that
           # introduced the finding.
           fetch-depth: 0
+
+      # Only used to choose the trusted checker below; index-verify fetches and
+      # verifies the published index again with the trusted copy. https only,
+      # no redirects, bounded in size and time, any failure fails the job.
+      - name: Fetch the published index (selects the trusted checker)
+        run: |
+          curl --fail --silent --show-error --proto '=https' --tlsv1.2 --max-redirs 0 \
+            --max-time 30 --max-filesize 8388608 -H 'Cache-Control: no-cache' \
+            -o "$RUNNER_TEMP/selector-published.json" https://registry.conduitdata.io/index.json
+
+      # The inline script is run by index/ci/test_check_append_only.py
+      # (TrustedCheckerTest) exactly as written here; keep the heredoc
+      # delimiters (<<'PY' ... PY).
+      - name: Run the checker from the last signed commit, not from this one
+        env:
+          TRUSTED_BOOTSTRAP: 43dd5eee67e1efa83e6c9e621bf2b8d7185d31fb
+          PUBLISHED_FILE: ${{ runner.temp }}/selector-published.json
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+
+          def git(*args, check=True):
+              return subprocess.run(["git", *args], capture_output=True, text=True, check=check)
+
+          def fail(msg):
+              print(f"::error::trusted checker: {msg}")
+              sys.exit(1)
+
+          try:
+              published = json.load(open(os.environ["PUBLISHED_FILE"]))["payload"]
+          except (OSError, ValueError, KeyError, TypeError) as err:
+              fail(f"cannot read the published payload: {err}")
+          # The oldest commit carrying the published payload (compared parsed),
+          # exactly as check_append_only.py's signing_commit does.
+          signed = None
+          for sha in git("log", "--reverse", "--format=%H", "HEAD", "--", "index/index.json").stdout.split():
+              show = git("show", f"{sha}:index/index.json", check=False)
+              if show.returncode != 0:
+                  continue
+              try:
+                  payload = json.loads(show.stdout)["payload"]
+              except (ValueError, KeyError, TypeError):
+                  continue
+              if payload == published:
+                  signed = sha
+                  break
+          if signed is None:
+              fail("no commit in history has index/index.json with the published payload")
+          bootstrap = os.environ["TRUSTED_BOOTSTRAP"]
+          anc = git("merge-base", "--is-ancestor", bootstrap, signed, check=False).returncode
+          if anc not in (0, 1):
+              fail(f"cannot tell whether {bootstrap[:12]} is an ancestor of {signed[:12]}")
+          trusted = signed if anc == 0 else bootstrap
+          if git("cat-file", "-e", f"{trusted}:index/ci/check_append_only.py", check=False).returncode != 0:
+              fail(f"{trusted[:12]} has no index/ci/check_append_only.py")
+          # Replace the checker with the trusted copy. HEAD is untouched, so
+          # the checker still diffs the head's commits against the signing
+          # commit; only the code that does the diffing is the old one.
+          for d in ("index/ci", "cmd/index-verify"):
+              subprocess.run(["rm", "-rf", d], check=True)
+          git("checkout", trusted, "--", "index/ci", "cmd/index-verify", "go.mod", "go.sum")
+          line = f"checker, index-verify, go.mod and go.sum taken from {trusted[:12]}" + (
+              " (the commit that signed the published index)" if trusted == signed else " (bootstrap: the signing commit predates the audit)")
+          print(line)
+          if os.environ.get("GITHUB_OUTPUT"):
+              with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                  f.write(f"trusted={trusted}\n")
+          if os.environ.get("GITHUB_STEP_SUMMARY"):
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+                  f.write(f"## Trusted checker\n\n{line}\n\n")
+          PY
 
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:

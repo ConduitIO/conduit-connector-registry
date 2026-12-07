@@ -31,12 +31,20 @@ Tier findings, waived by the `registry/allow-tier-change` label
   dropped `tier: certified` from s3, postgres, mysql and kafka this way
   (#81, #84, #85, #88). Adding a tier is allowed.
 
+Checker findings, waived by the `registry/allow-checker-change` label
+(INDEX_ALLOW_CHECKER_CHANGE=true):
+- a file in CHECKER_PATHS differs from the base (index/ci, cmd/index-verify,
+  index-sign.yml, index-schema.yml, go.mod, go.sum). The check that sees this
+  must be the base's copy, not the head's, or the edit could remove the
+  finding: the workflows run the base copy against the head's data.
+
 Editing `yanked.reason`/`yankedAt` is allowed; so are adding a yank, a
 deprecation, a revocation and new versions. A label waives only the items the
 pull request body names, one line each: `allow-unyank: <name> <version>`
 (`allow-unyank: <name> *` for a removed entry file or revocation) and
 `allow-tier-change: <name>`, where <name> is the connector name or
-processors/<name>. A line counts only if GitHub's rendering shows it as a
+processors/<name>, and `allow-checker-change: <path>` for each changed checker
+file (the repository path, such as index/ci/check_append_only.py). A line counts only if GitHub's rendering shows it as a
 whole visible text line outside code: comments, HTML blocks, fences, inline
 code, attributes and the content of a collapsed <details> (other than its
 first summary) do not count. At signing time a PR whose body was edited after
@@ -60,13 +68,14 @@ Usage:
       requires to be no newer than the local one (so a pushed-back older
       envelope cannot become the base). The change must be append-only against
       every base. --published-index <file> (the verified published envelope)
-      lists in the summary every change to the checker (index/ci,
-      cmd/index-verify, index-sign.yml, go.mod, go.sum) since the oldest
-      commit whose index/index.json has that payload, and fails when no commit
-      has it. Labels are not read
+      lists in the summary every change to the checker (CHECKER_PATHS) since
+      the oldest commit whose index/index.json has that payload, makes each
+      changed file a finding (waived like any other, below), and fails when no
+      commit has it. Labels are not read
       from the environment: a waivable finding passes only when the commit that
       introduced it (found in git history) belongs to a merged pull request
-      carrying the matching label and body line (commits/{sha}/pulls API, token in
+      carrying the matching label and body line (a changed checker file: every
+      commit since the signing commit that touched it) (commits/{sha}/pulls API, token in
       GH_TOKEN, repository in GITHUB_REPOSITORY). Any lookup failure, or a
       commit with no such pull request (a direct push), fails the check.
 
@@ -87,14 +96,31 @@ DIRS = ("connectors", "processors")
 UNYANK_LABEL = "registry/allow-unyank"
 TIER_LABEL = "registry/allow-tier-change"
 
-FATAL, UNYANK, TIER = "fatal", "unyank", "tier"
-DIRECTIVE = {UNYANK: "allow-unyank", TIER: "allow-tier-change"}
-DIRECTIVE_RE = re.compile(r"^[ \t]*(allow-unyank|allow-tier-change):[ \t]*(\S+)(?:[ \t]+(\S+))?[ \t]*$", re.MULTILINE)
-# Files whose change can weaken this check itself; any change since the
-# published index is listed for the signing approver.
+CHECKER_LABEL = "registry/allow-checker-change"
+
+FATAL, UNYANK, TIER, CHECKER = "fatal", "unyank", "tier", "checker"
+DIRECTIVE = {UNYANK: "allow-unyank", TIER: "allow-tier-change", CHECKER: "allow-checker-change"}
+DIRECTIVE_RE = re.compile(r"^[ \t]*(allow-unyank|allow-tier-change|allow-checker-change):[ \t]*(\S+)(?:[ \t]+(\S+))?[ \t]*$", re.MULTILINE)
+# Files whose change can weaken this check itself. A change to any of them
+# since the base (the PR's base branch, or the commit that signed the published
+# index) is a finding that needs the `registry/allow-checker-change` label and
+# a visible `allow-checker-change: <path>` body line, and is listed for the
+# signing approver.
 # go.mod/go.sum: a `replace` of github.com/conduitio/conduit swaps out
 # index.Verify without touching any other listed path.
-CHECKER_PATHS = ("index/ci/", "cmd/index-verify/", ".github/workflows/index-sign.yml", "go.mod", "go.sum")
+#
+# The check that reports a change to these files must not be one of the
+# changed files. index-sign.yml and index-schema.yml therefore run the copy of
+# index/ci, cmd/index-verify, go.mod and go.sum from the base commit (see
+# "TRUST" in index-sign.yml) against the head's entry files.
+CHECKER_PATHS = (
+    "index/ci/",
+    "cmd/index-verify/",
+    ".github/workflows/index-sign.yml",
+    ".github/workflows/index-schema.yml",
+    "go.mod",
+    "go.sum",
+)
 class RenderError(Exception):
     """The pull request body could not be rendered, so no waiver can be proven."""
 
@@ -231,6 +257,8 @@ def scope_directive(kind, key):
     """
     # Connectors are named bare, processors as processors/<name>, so a
     # connector and a processor with the same name cannot share a directive.
+    if kind == CHECKER:
+        return f"{DIRECTIVE[CHECKER]}: {key[0]}"
     path = pathlib.PurePosixPath(key[0])
     name = path.stem if path.parent.name == "connectors" else f"{path.parent.name}/{path.stem}"
     if kind == TIER:
@@ -266,29 +294,35 @@ def payload_of(envelope_text):
         return None, None
 
 
-def checker_changes(root, published_index):
-    """Lines describing changes to CHECKER_PATHS since the commit that signed the published index.
+def signing_commit(root, published_index):
+    """(sha, index.version): the OLDEST commit whose index/index.json carries the published payload.
 
-    published_index is the verified published envelope (text). The commit is
-    the OLDEST one whose index/index.json carries the same payload (compared
-    parsed, not as bytes): a later commit can re-serialize the same signed
-    envelope and would otherwise hide every checker change made before it.
-    Raises LookupError when no commit carries that payload.
+    published_index is the verified published envelope (text). The payload is
+    compared parsed, not as bytes: a later commit can re-serialize the same
+    signed envelope and would otherwise hide every checker change made before
+    it. Raises LookupError when no commit carries that payload.
     """
     published_version, published_payload = payload_of(published_index)
     if published_payload is None:
         raise LookupError("the published index has no payload.index.version")
-    signed = None
     for sha in git(root, "log", "--reverse", "--format=%H", "HEAD", "--", "index/index.json").split():
         try:
             _, payload = payload_of(git(root, "show", f"{sha}:index/index.json"))
         except subprocess.CalledProcessError:
             continue
         if payload == published_payload:
-            signed = sha
-            break
-    if signed is None:
-        raise LookupError(f"no commit in history has index/index.json with the published payload (index.version {published_version})")
+            return sha, published_version
+    raise LookupError(f"no commit in history has index/index.json with the published payload (index.version {published_version})")
+
+
+def changed_checker_paths(root, rev):
+    """Files in CHECKER_PATHS that differ between commit rev and HEAD (commits, not the working tree)."""
+    out = git(root, "diff", "--name-only", "--no-renames", "-z", f"{rev}", "HEAD", "--", *CHECKER_PATHS)
+    return sorted(p for p in out.split("\0") if p)
+
+
+def checker_changes(root, signed, published_version):
+    """Lines describing changes to CHECKER_PATHS since the commit that signed the published index."""
     stat = git(root, "diff", "--stat", f"{signed}..HEAD", "--", *CHECKER_PATHS).rstrip()
     if not stat:
         return [f"Checker unchanged since {signed[:12]} (published index.version {published_version})."]
@@ -303,6 +337,11 @@ def checker_changes(root, published_index):
         "",
         log,
     ]
+
+
+def checker_findings(root, rev):
+    """(CHECKER, (path, "checker"), message) for every checker file that differs from rev."""
+    return [(CHECKER, (p, "checker"), f"{p}: the checker changed since {rev[:12]}") for p in changed_checker_paths(root, rev)]
 
 
 def versions_of(entry):
@@ -431,6 +470,29 @@ def pr_waiver(root, base, kind, key, label, lookup, edits):
         return False, f"cannot find the commit that introduced it: {err}"
     if sha is None:
         return False, "cannot find the commit that introduced it in git history"
+    return commit_waiver(sha, kind, key, label, lookup, edits)
+
+
+def checker_waiver(root, signed, key, lookup, edits):
+    """(True, why) when EVERY commit since signed that touched the checker file came in through a
+    merged PR carrying registry/allow-checker-change and showing `allow-checker-change: <path>`."""
+    try:
+        shas = git(root, "log", "--format=%H", "--no-merges", "--full-history", f"{signed}..HEAD", "--", key[0]).split()
+    except subprocess.CalledProcessError as err:
+        return False, f"cannot list the commits that changed it: {err}"
+    if not shas:
+        return False, "cannot find the commit that changed it in git history"
+    whys = []
+    for sha in shas:
+        ok, why = commit_waiver(sha, CHECKER, key, CHECKER_LABEL, lookup, edits)
+        if not ok:
+            return False, why
+        whys.append(why)
+    return True, "; ".join(whys)
+
+
+def commit_waiver(sha, kind, key, label, lookup, edits):
+    """(True, why) when commit sha belongs to a merged PR carrying label and showing the finding's directive."""
     try:
         pulls = lookup(sha)
     except Exception as err:  # noqa: BLE001 - any failure means "not proven", which fails the check
@@ -622,13 +684,18 @@ def main(argv, lookup=None, root=None, render=None, edits=None):
         return 2
 
     report = []
-    if opts["published_index"] is not None:
-        try:
-            report += checker_changes(root, pathlib.Path(opts["published_index"]).read_text()) + [""]
-        except (LookupError, subprocess.CalledProcessError, OSError) as err:
-            print(f"::error::cannot list checker changes since the published index: {err}")
-            summary([f"**Cannot list checker changes since the published index:** {err}"])
-            return 2
+    checker_base = None  # the commit the checker files are compared with
+    try:
+        if opts["published_index"] is not None:
+            checker_base, published_version = signing_commit(root, pathlib.Path(opts["published_index"]).read_text())
+            report += checker_changes(root, checker_base, published_version) + [""]
+        elif opts["rev"]:
+            checker_base = opts["rev"]
+        checker_found = checker_findings(root, checker_base) if checker_base else []
+    except (LookupError, subprocess.CalledProcessError, OSError) as err:
+        print(f"::error::cannot list checker changes since the published index or base: {err}")
+        summary([f"**Cannot list checker changes:** {err}"])
+        return 2
 
     # A change must be append-only against every base. Findings are merged by
     # key; each keeps the base it was found against, for attribution.
@@ -640,7 +707,8 @@ def main(argv, lookup=None, root=None, render=None, edits=None):
                 findings.append((kind, key, msg, b))
     label_base = " and ".join(l for l, _ in bases)
 
-    label = {UNYANK: UNYANK_LABEL, TIER: TIER_LABEL}
+    findings += [(kind, key, msg, None) for kind, key, msg in checker_found]
+    label = {UNYANK: UNYANK_LABEL, TIER: TIER_LABEL, CHECKER: CHECKER_LABEL}
     failing = []
     if render is None:
         render = github_renderer(os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GH_TOKEN"))
@@ -656,6 +724,8 @@ def main(argv, lookup=None, root=None, render=None, edits=None):
                 continue
             if lookup is None:
                 ok, why = False, "GITHUB_REPOSITORY/GH_TOKEN not set, so no pull request can be checked"
+            elif kind == CHECKER:
+                ok, why = checker_waiver(root, checker_base, key, lookup, edits)
             else:
                 ok, why = pr_waiver(root, b, kind, key, label[kind], lookup, edits)
             if ok:
@@ -667,6 +737,7 @@ def main(argv, lookup=None, root=None, render=None, edits=None):
         labeled = {
             UNYANK: os.environ.get("INDEX_ALLOW_UNYANK") == "true",
             TIER: os.environ.get("INDEX_ALLOW_TIER_CHANGE") == "true",
+            CHECKER: os.environ.get("INDEX_ALLOW_CHECKER_CHANGE") == "true",
         }
         body = os.environ.get("INDEX_PR_BODY", "")
         for kind, key, msg, _ in findings:
