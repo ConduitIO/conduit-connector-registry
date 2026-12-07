@@ -39,7 +39,8 @@ pull request body names, one line each: `allow-unyank: <name> <version>`
 processors/<name>. A line counts only if GitHub's rendering shows it as a
 whole visible text line outside code: comments, HTML blocks, fences, inline
 code, attributes and the content of a collapsed <details> (other than its
-summary) do not count. At PR time the body is rendered with POST /markdown
+first summary) do not count. At signing time a PR whose body was edited after
+merge waives nothing. At PR time the body is rendered with POST /markdown
 (gfm); at signing time the merged PR's own body_html is used. If there is no
 rendering (no token, API error, no body_html) no waiver counts. Waived findings are printed
 as warnings. When the base cannot be read the check fails: it cannot tell
@@ -73,6 +74,7 @@ Findings are also written to $GITHUB_STEP_SUMMARY when it is set.
 """
 
 import html.parser
+import datetime
 import json
 import os
 import pathlib
@@ -154,9 +156,12 @@ VOID_TAGS = {"br", "hr", "img", "input", "meta", "link", "wbr", "source", "area"
 class _VisibleText(html.parser.HTMLParser):
     """Collects the text a reader sees without clicking anything.
 
-    Each open element has a frame (tag, visible, collapsed). A collapsed
-    <details> (no `open` attribute) shows only its <summary>; everything else
-    inside it is hidden, at any depth.
+    Each open element has a frame [tag, visible, collapsed, summary_seen]. A
+    collapsed <details> (no `open` attribute) shows only its FIRST <summary>
+    child (the one browsers use as its label; GitHub inserts
+    <summary>Details</summary> first when the author's is not the first
+    child). Everything else inside it, later summaries included, is hidden at
+    any depth.
     """
 
     def __init__(self):
@@ -166,7 +171,7 @@ class _VisibleText(html.parser.HTMLParser):
     def _visible_here(self):
         if not self.stack:
             return True
-        _, visible, collapsed = self.stack[-1]
+        _, visible, collapsed, _ = self.stack[-1]
         return visible and not collapsed
 
     def handle_starttag(self, tag, attrs):
@@ -175,14 +180,20 @@ class _VisibleText(html.parser.HTMLParser):
         if tag in VOID_TAGS:
             return
         if self.stack:
-            _, parent_visible, parent_collapsed = self.stack[-1]
-            base = parent_visible if (not parent_collapsed or tag == "summary") else False
+            parent = self.stack[-1]
+            _, parent_visible, parent_collapsed, summary_seen = parent
+            if tag == "summary" and parent[0] == "details":
+                first_summary = not summary_seen
+                parent[3] = True
+            else:
+                first_summary = False
+            base = parent_visible if (not parent_collapsed or first_summary) else False
         else:
             base = True
         names = {k for k, _ in attrs}
         hidden = "hidden" in names or any(k == "style" and v and "display" in v for k, v in attrs)
         visible = base and tag not in SKIP_TAGS and not hidden
-        self.stack.append((tag, visible, tag == "details" and "open" not in names))
+        self.stack.append([tag, visible, tag == "details" and "open" not in names, False])
 
     def handle_startendtag(self, tag, attrs):
         if tag in BLOCK_TAGS:
@@ -411,7 +422,7 @@ def github_pulls(repo, sha, token):
         return json.load(resp)
 
 
-def pr_waiver(root, base, kind, key, label, lookup):
+def pr_waiver(root, base, kind, key, label, lookup, edits):
     """(True, why) when the finding came in through a merged PR carrying label and
     naming the finding in its body, else (False, why)."""
     try:
@@ -438,8 +449,66 @@ def pr_waiver(root, base, kind, key, label, lookup):
         except RenderError as err:
             return False, f"introduced by {sha[:12]} in #{p.get('number')}, whose body cannot be rendered to check `{line}`: {err}"
         if shown:
+            ok, why = not_edited_after_merge(p, edits)
+            if not ok:
+                return False, f"introduced by {sha[:12]} in #{p.get('number')}, which shows `{line}`, but {why}"
             return True, f"introduced by {sha[:12]} in #{p.get('number')}, which carries {label} and the line `{line}`"
     return False, f"introduced by {sha[:12]} in {numbers}, which carries {label} but does not show the line `{line}`"
+
+
+def github_pr_edits(repo, token):
+    """number -> {"lastEditedAt", "mergedAt"} of a pull request, via GraphQL."""
+
+    def edits(number):
+        if not repo or not token:
+            raise RenderError("GITHUB_REPOSITORY/GH_TOKEN not set")
+        owner, name = repo.split("/", 1)
+        query = (
+            "query($owner:String!,$name:String!,$number:Int!)"
+            "{repository(owner:$owner,name:$name){pullRequest(number:$number){lastEditedAt mergedAt}}}"
+        )
+        data = json.dumps({"query": query, "variables": {"owner": owner, "name": name, "number": int(number)}}).encode()
+        req = urllib.request.Request(
+            "https://api.github.com/graphql",
+            data=data,
+            method="POST",
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            out = json.load(resp)
+        if out.get("errors"):
+            raise RenderError(f"GraphQL errors: {out['errors']}")
+        return out["data"]["repository"]["pullRequest"]
+
+    return edits
+
+
+def not_edited_after_merge(pull, edits):
+    """(True, "") unless the PR body was edited after merge or that cannot be told.
+
+    The body that waived the finding must be the one reviewed at merge: a body
+    edited later (by the author, or anyone with write access) could add a
+    waiver line nobody reviewed. A missing field or a failed lookup waives
+    nothing.
+    """
+    try:
+        info = edits(pull.get("number"))
+        if not isinstance(info, dict) or "lastEditedAt" not in info or "mergedAt" not in info:
+            raise KeyError("lastEditedAt/mergedAt missing")
+        merged, edited = info["mergedAt"], info["lastEditedAt"]
+        if not merged:
+            return False, "GitHub reports no mergedAt for it"
+        if edited is None:
+            return True, ""
+
+        def ts(v):
+            return datetime.datetime.fromisoformat(v.replace("Z", "+00:00"))
+
+        if ts(edited) > ts(merged):
+            return False, f"its body was edited after merge ({edited} > {merged})"
+        return True, ""
+    except Exception as err:  # noqa: BLE001 - any failure means "not proven"
+        return False, f"cannot tell whether its body was edited after merge: {err}"
 
 
 def pr_body_html(pull):
@@ -515,7 +584,7 @@ def parse_args(args):
     return out
 
 
-def main(argv, lookup=None, root=None, render=None):
+def main(argv, lookup=None, root=None, render=None, edits=None):
     opts = parse_args(argv[1:])
     root = root or pathlib.Path(__file__).resolve().parents[2]
     if opts is None:
@@ -579,6 +648,8 @@ def main(argv, lookup=None, root=None, render=None):
         if lookup is None:
             repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GH_TOKEN")
             lookup = (lambda sha: github_pulls(repo, sha, token)) if repo and token else None
+        if edits is None:
+            edits = github_pr_edits(os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GH_TOKEN"))
         for kind, key, msg, b in findings:
             if kind == FATAL:
                 failing.append(msg)
@@ -586,7 +657,7 @@ def main(argv, lookup=None, root=None, render=None):
             if lookup is None:
                 ok, why = False, "GITHUB_REPOSITORY/GH_TOKEN not set, so no pull request can be checked"
             else:
-                ok, why = pr_waiver(root, b, kind, key, label[kind], lookup)
+                ok, why = pr_waiver(root, b, kind, key, label[kind], lookup, edits)
             if ok:
                 print(f"::warning::{msg} (waived: {why})")
                 report.append(f"- waived: {msg} ({why})")

@@ -346,7 +346,11 @@ class CommandTest(unittest.TestCase):
         self.git("-c", "user.name=conduit-registry-signer[bot]", "-c", "user.email=registry-signer@conduitdata.io",
                  "commit", "-q", "-m", "chore(index): root-sign index/index.json")
 
-    def check_signed(self, lookup=None, env=None, extra=None, bases=None, render=simple_render):
+    @staticmethod
+    def never_edited(number):
+        return {"lastEditedAt": None, "mergedAt": "2026-12-06T00:00:00Z"}
+
+    def check_signed(self, lookup=None, env=None, extra=None, bases=None, render=simple_render, edits=None):
         """Run main() in process so the PR lookup can be faked; returns (exit code, stdout)."""
         out = io.StringIO()
         old = dict(os.environ)
@@ -355,7 +359,8 @@ class CommandTest(unittest.TestCase):
         try:
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
                 base_args = [a for b in (bases or [self.signed_base()]) for a in ("--base-json", b)]
-                rc = cao.main(["x", *base_args, *(extra or []), "--waivers-from-prs"], lookup=lookup, root=self.root, render=render)
+                rc = cao.main(["x", *base_args, *(extra or []), "--waivers-from-prs"], lookup=lookup, root=self.root, render=render,
+                               edits=edits or self.never_edited)
         finally:
             os.environ.clear()
             os.environ.update(old)
@@ -425,6 +430,31 @@ class CommandTest(unittest.TestCase):
         rc, out = self.check_signed(lookup=lambda c: [pull] if c == sha else [])
         self.assertEqual(rc, 1, out)
         self.assertIn("does not show the line", out)
+
+    def test_waiver_refused_when_body_edited_after_merge(self):
+        self.apply_pr129()
+        sha = self.commit("un-yank")
+        lookup = lambda c: [self.pr(7, "registry/allow-unyank")] if c == sha else []  # noqa: E731
+        merged = "2026-12-06T00:00:00Z"
+        cases = {
+            "edited after merge": ({"lastEditedAt": "2026-12-06T00:00:01Z", "mergedAt": merged}, 1, "edited after merge"),
+            "edited before merge": ({"lastEditedAt": "2026-12-05T23:59:59Z", "mergedAt": merged}, 0, ""),
+            "never edited": ({"lastEditedAt": None, "mergedAt": merged}, 0, ""),
+            "no mergedAt": ({"lastEditedAt": None, "mergedAt": None}, 1, "no mergedAt"),
+            "field missing": ({"mergedAt": merged}, 1, "cannot tell"),
+        }
+        for name, (info, want, needle) in cases.items():
+            with self.subTest(name):
+                rc, out = self.check_signed(lookup=lookup, edits=lambda n, info=info: info)
+                self.assertEqual(rc, want, out)
+                self.assertIn(needle, out)
+
+        def boom(number):
+            raise OSError("graphql down")
+
+        rc, out = self.check_signed(lookup=lookup, edits=boom)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("graphql down", out)
 
     def test_waiver_refused_without_label_or_merge(self):
         self.apply_pr129()
@@ -609,7 +639,8 @@ class RenderedBodiesTest(unittest.TestCase):
                        "backtick in the info string is not a fence", "after a fence containing <!--",
                        "CRLF with several directives", "image alt attribute", "inline code",
                        "inside collapsed details", "inside open details", "collapsed details nested in open details",
-                       "in the summary of collapsed details"):
+                       "in the summary of collapsed details", "second summary of collapsed details",
+                       "summary that is not the first child"):
             self.assertIn(needed, names)
         for c in self.cases:
             with self.subTest(c["name"]):

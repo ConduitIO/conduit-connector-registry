@@ -120,6 +120,30 @@
   "html": "<details><summary>a</summary>\n<details open=\"\"><summary>b</summary>\n<p dir=\"auto\">allow-unyank: kafka v0.14.1</p>\n</details>\n</details>"
  },
  {
+  "name": "second summary of collapsed details",
+  "body": "<details><summary>s</summary><summary>allow-unyank: kafka v0.14.1</summary>x</details>\n",
+  "visible": false,
+  "html": "<details><summary>s</summary><summary>allow-unyank: kafka v0.14.1</summary>x</details>"
+ },
+ {
+  "name": "summary that is not the first child",
+  "body": "<details>\n\nintro\n\n<summary>allow-unyank: kafka v0.14.1</summary>\n\nx\n\n</details>\n",
+  "visible": false,
+  "html": "<details><summary>Details</summary>\n<p dir=\"auto\">intro</p>\n<summary>allow-unyank: kafka v0.14.1</summary>\n<p dir=\"auto\">x</p>\n</details>"
+ },
+ {
+  "name": "summary after a paragraph",
+  "body": "<details><p>p</p><summary>allow-unyank: kafka v0.14.1</summary></details>\n",
+  "visible": false,
+  "html": "<details><summary>Details</summary><p dir=\"auto\">p</p><summary>allow-unyank: kafka v0.14.1</summary></details>"
+ },
+ {
+  "name": "second summary of open details",
+  "body": "<details open><summary>s</summary><summary>allow-unyank: kafka v0.14.1</summary>x</details>\n",
+  "visible": true,
+  "html": "<details open=\"\"><summary>s</summary><summary>allow-unyank: kafka v0.14.1</summary>x</details>"
+ },
+ {
   "name": "after collapsed details",
   "body": "<details><summary>s</summary>\n\nx\n\n</details>\n\nallow-unyank: kafka v0.14.1\n",
   "visible": true,
