@@ -17,7 +17,8 @@ name: index-schema
 # request's net effect), or the previous tip of main on a push. Adding or
 # removing a label re-runs the job, because the `registry/allow-unyank` and
 # `registry/allow-tier-change` labels are the opt-ins for an intended un-yank or
-# removal and an intended tier change.
+# removal and an intended tier change, and `registry/allow-checker-change` for
+# a change to the checker itself (the base's copy of the checker judges it).
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled, edited]
@@ -44,13 +45,20 @@ jobs:
       # extras are installed; validate_entries.py refuses to run without them.
       # requirements.txt is hash-pinned (uv pip compile --generate-hashes).
       - name: Install jsonschema
-        run: python -m pip install --disable-pip-version-check --require-hashes -r index/ci/requirements.txt
+        run: python3 -I -m pip install --disable-pip-version-check --require-hashes -r index/ci/requirements.txt
 
       - name: Validator self-tests (every check can fail)
-        run: python -m unittest discover -s index/ci -v
+        run: python3 -I -m unittest discover -s index/ci -v
 
       - name: Validate
-        run: python index/ci/validate_entries.py
+        run: python3 -I index/ci/validate_entries.py
+
+      # Network check: reads specification.name from connector.yaml (or the
+      # recorded Go spec source) at every listed release tag and compares it
+      # with index/ci/spec-names.json. Fetches are pinned to the entry's own
+      # repository and tag, time out, and fail closed.
+      - name: Check spec names against the released source
+        run: python3 -I index/ci/check_spec_names.py
 
       # Fails when the change duplicates a version (never waivable), removes a
       # published version or entry file, removes or invalidates `yanked`, drops
@@ -68,12 +76,23 @@ jobs:
           # GitHub's renderer (POST /markdown) decides whether a body line is
           # visible; the read-only job token is enough. Without it nothing is
           # waived.
+          INDEX_ALLOW_CHECKER_CHANGE: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'registry/allow-checker-change') }}
           GH_TOKEN: ${{ github.token }}
-        run: python index/ci/check_append_only.py "$BASE_SHA"
-
-      # Network check: reads specification.name from connector.yaml (or the
-      # recorded Go spec source) at every listed release tag and compares it
-      # with index/ci/spec-names.json. Fetches are pinned to the entry's own
-      # repository and tag, time out, and fail closed.
-      - name: Check spec names against the released source
-        run: python index/ci/check_spec_names.py
+        # The checker that judges a change to the checker must not be the
+        # changed one. This step replaces the whole of index/ci with the base
+        # revision's copy (not just the one file: any other file in that
+        # directory, a json.py for example, would shadow the standard library
+        # for it) and runs it isolated (-I: no script directory or current
+        # directory on sys.path, no PYTHON* variables) against this checkout's
+        # entry files and history. It is the last step that uses index/ci
+        # so the tests and validators above run the head's own code. A change
+        # to index/ci, cmd/index-verify, the two index workflows, go.mod or
+        # go.sum is itself a finding (label registry/allow-checker-change plus
+        # `allow-checker-change: <path>` lines). A base without the checker
+        # fails the step.
+        run: |
+          set -euo pipefail
+          git cat-file -e "$BASE_SHA:index/ci/check_append_only.py"
+          rm -rf index/ci
+          git checkout "$BASE_SHA" -- index/ci
+          python3 -I index/ci/check_append_only.py "$BASE_SHA"

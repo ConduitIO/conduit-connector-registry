@@ -15,10 +15,12 @@ import io
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -564,19 +566,78 @@ class CommandTest(unittest.TestCase):
         rc, out = self.check_signed(lookup=lambda c: [], env={"GITHUB_STEP_SUMMARY": str(summary_file)}, extra=extra)
         return rc, out, summary_file.read_text()
 
+    CHECKER_FILE = "index/ci/check_append_only.py"
+
     def weaken_checker(self):
         script = self.root / "index" / "ci" / "check_append_only.py"
         script.write_text(script.read_text() + "\n# weakened\n")
-        self.commit("weaken the checker")
+        return self.commit("weaken the checker")
 
-    def test_summary_lists_checker_changes_since_published(self):
+    def checker_pr(self, number=11, *, label="registry/allow-checker-change", path=CHECKER_FILE, **kw):
+        return self.pr(number, *([label] if label else []), body=f"Why: reviewed.\nallow-checker-change: {path}\n", **kw)
+
+    def summary_of_lookup(self, extra, lookup):
+        summary_file = self.root.parent / "summary.md"
+        summary_file.write_text("")
+        rc, out = self.check_signed(lookup=lookup, env={"GITHUB_STEP_SUMMARY": str(summary_file)}, extra=extra)
+        return rc, out, summary_file.read_text()
+
+    def test_checker_change_since_published_is_listed_and_fails_without_waiver(self):
         self.signed_index(25)
         self.weaken_checker()
         rc, out, text = self.summary_of(self.published(25))
-        self.assertEqual(rc, 0, out)
+        self.assertEqual(rc, 1, out)
         self.assertIn("The checker changed since", text)
         self.assertIn("index/ci/check_append_only.py", text)
         self.assertIn("weaken the checker", text)
+        self.assertIn("did not come from a merged pull request", out)
+
+    def test_checker_change_waived_by_label_and_body_line(self):
+        self.signed_index(25)
+        sha = self.weaken_checker()
+        rc, out, text = self.summary_of_lookup(self.published(25), lambda c: [self.checker_pr()] if c == sha else [])
+        self.assertEqual(rc, 0, out)
+        self.assertIn("waived", text)
+        self.assertIn("The checker changed since", text)  # still listed for the approver
+
+    def test_checker_change_waiver_needs_label_line_merge_and_every_commit(self):
+        self.signed_index(25)
+        first = self.weaken_checker()
+        second = self.weaken_checker()
+        cases = {
+            "no label": (lambda c: [self.checker_pr(label=None)], "does not carry registry/allow-checker-change"),
+            "wrong label": (lambda c: [self.checker_pr(label="registry/allow-unyank")], "does not carry"),
+            "another file named": (lambda c: [self.checker_pr(path="index/ci/validate_entries.py")], "does not show the line"),
+            "unmerged": (lambda c: [self.checker_pr(merged=False)], "did not come from a merged pull request"),
+            "direct push": (lambda c: [], "did not come from a merged pull request"),
+            # The second commit has no waiver: one waived commit does not cover the file.
+            "only one commit waived": (lambda c: [self.checker_pr()] if c == first else [], "did not come from a merged pull request"),
+        }
+        for name, (lookup, needle) in cases.items():
+            with self.subTest(name):
+                rc, out, _ = self.summary_of_lookup(self.published(25), lookup)
+                self.assertEqual(rc, 1, out)
+                self.assertIn(needle, out)
+        rc, out, _ = self.summary_of_lookup(self.published(25), lambda c: [self.checker_pr()])
+        self.assertEqual(rc, 0, out)
+        rc, out, _ = self.summary_of_lookup(self.published(25), lambda c: [self.checker_pr()] if c in (first, second) else [])
+        self.assertEqual(rc, 0, out)
+
+    def test_checker_change_waiver_refused_when_body_edited_after_merge(self):
+        self.signed_index(25)
+        sha = self.weaken_checker()
+        summary_file = self.root.parent / "summary.md"
+        rc, out = self.check_signed(lookup=lambda c: [self.checker_pr()] if c == sha else [], extra=self.published(25),
+                                    edits=lambda n: {"lastEditedAt": "2026-12-06T00:00:01Z", "mergedAt": "2026-12-06T00:00:00Z"})
+        self.assertEqual(rc, 1, out)
+        self.assertIn("edited after merge", out)
+
+    def test_checker_change_waiver_needs_a_token_and_repository(self):
+        self.signed_index(25)
+        self.weaken_checker()
+        rc, out = self.check_signed(lookup=None, env={"GH_TOKEN": "", "GITHUB_REPOSITORY": ""}, extra=self.published(25))
+        self.assertEqual(rc, 1, out)
+        self.assertIn("GITHUB_REPOSITORY/GH_TOKEN not set", out)
 
     def test_reserialized_index_does_not_hide_checker_changes(self):
         # Reviewer's repro: weaken the checker, then re-serialize index.json
@@ -585,24 +646,48 @@ class CommandTest(unittest.TestCase):
         self.weaken_checker()
         self.signed_index(25, indent=1)
         rc, out, text = self.summary_of(self.published(25))
-        self.assertEqual(rc, 0, out)
+        self.assertEqual(rc, 1, out)  # not waived
         self.assertIn("weaken the checker", text)
         self.assertNotIn("Checker unchanged", text)
 
-    def test_go_mod_change_is_listed(self):
+    def test_go_mod_change_is_a_checker_change(self):
         self.signed_index(25)
         (self.root / "go.mod").write_text("module x\n\nreplace github.com/conduitio/conduit => ../fork\n")
         self.git("add", "go.mod")
-        self.commit("replace conduit")
+        sha = self.commit("replace conduit")
         rc, out, text = self.summary_of(self.published(25))
+        self.assertEqual(rc, 1, out)
         self.assertIn("go.mod", text)
         self.assertIn("replace conduit", text)
+        rc, out, _ = self.summary_of_lookup(self.published(25), lambda c: [self.checker_pr(path="go.mod")] if c == sha else [])
+        self.assertEqual(rc, 0, out)
 
     def test_summary_says_checker_unchanged(self):
         self.signed_index(25)
         rc, out, text = self.summary_of(self.published(25))
         self.assertEqual(rc, 0, out)
         self.assertIn("Checker unchanged since", text)
+
+    # --- pull requests: the base revision is the checker's base ----------------
+
+    def test_pr_that_changes_the_checker_needs_label_and_body_line(self):
+        script = self.root / "index" / "ci" / "check_append_only.py"
+        script.write_text(script.read_text() + "\n# weakened\n")
+        self.commit("weaken the checker")
+        p = self.run_check(self.base)
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("index/ci/check_append_only.py: the checker changed", p.stdout)
+        p = self.run_check(self.base, INDEX_ALLOW_CHECKER_CHANGE="true")  # label, no body line
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        p = self.run_check(self.base, INDEX_ALLOW_UNYANK="true", INDEX_PR_BODY="allow-checker-change: index/ci/check_append_only.py")
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)  # wrong label
+        p = self.run_check(self.base, INDEX_ALLOW_CHECKER_CHANGE="true", INDEX_PR_BODY="allow-checker-change: index/ci/check_append_only.py")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
+    def test_pr_without_a_checker_change_is_unaffected(self):
+        self.write_entry(lambda d: d["versions"].append({**d["versions"][-1], "version": "v9.9.9"}))
+        self.commit("add v9.9.9")
+        self.assertEqual(self.run_check(self.base).returncode, 0)
 
     def test_unknown_published_payload_fails_closed(self):
         self.signed_index(24)
@@ -614,6 +699,402 @@ class CommandTest(unittest.TestCase):
         p = self.run_check("--base-json", str(self.root / "nope.json"))
         self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
 
+
+
+class TrustedCheckerTest(unittest.TestCase):
+    """index-sign.yml must not run the checker it is auditing.
+
+    The "Run the checker from the last signed commit" step is extracted from
+    the workflow and run as written against a temporary repository, then the
+    checker it leaves in place is run. A pull request that edits the checker
+    so it no longer reports its own edit is caught by the trusted copy and
+    missed by the head's copy.
+    """
+
+    # The repository fixtures and helpers of CommandTest, without its tests.
+    for _name in ("setUp", "tearDown", "git", "run_check", "commit", "signed_base", "signed_index", "published",
+                  "check_signed", "pr", "never_edited", "checker_pr", "apply_pr129"):
+        locals()[_name] = CommandTest.__dict__[_name]
+    del _name
+
+    WORKFLOW = HERE.parents[1] / ".github" / "workflows" / "index-sign.yml"
+    HIDE = (
+        "\n# hide: the checker no longer lists or flags changes to itself\n"
+        "checker_changes = lambda root, signed, version: [f'Checker unchanged since {signed[:12]} (published index.version {version}).']\n"
+        "checker_findings = lambda root, rev: []\n"
+    )
+
+    def trusted_script(self):
+        text = self.WORKFLOW.read_text()
+        m = re.search(r"<<'PY'\n(.*?)\n[ \t]*PY\n", text, re.DOTALL)
+        self.assertIsNotNone(m, "the trusted-checker step is missing from index-sign.yml")
+        return textwrap.dedent(m.group(1)) + "\n"
+
+    def trusted_interpreter(self):
+        """The interpreter command line the workflow uses for the step, e.g. ["python3", "-I", "-"]."""
+        m = re.search(r"^[ \t]*(python3?(?: -\S+)*) - <<'PY'$", self.WORKFLOW.read_text(), re.MULTILINE)
+        self.assertIsNotNone(m, "cannot find how index-sign.yml starts the trusted-checker script")
+        return m.group(1).split()
+
+    def workflow_env(self, name, job_header="  append-only:"):
+        """The job-level env of a job in index-sign.yml, as a dict."""
+        text = self.WORKFLOW.read_text()
+        job = text[text.index(job_header):]
+        m = re.search(r"\n    env:\n((?:      .*\n|\s*#.*\n)+)", job)
+        self.assertIsNotNone(m, f"{job_header} has no job-level env")
+        out = {}
+        for line in m.group(1).splitlines():
+            k = re.match(r'^      ([A-Z_]+): "?([^"#]*?)"?\s*$', line)
+            if k:
+                out[k.group(1)] = k.group(2)
+        return out
+
+    def step_env(self, name):
+        text = self.WORKFLOW.read_text()
+        step = text[text.index("Run the checker from the last signed commit"):]
+        return re.search(rf"^          {name}: (\S+)$", step, re.MULTILINE).group(1)
+
+    def select_trusted(self, bootstrap, published, main=None, cwd=None):
+        """Run the workflow's step in the repository, as the workflow starts it; returns the CompletedProcess.
+
+        main is the commit origin/main points at (default: HEAD).
+        """
+        self.git("update-ref", "refs/remotes/origin/main", main or "HEAD")
+        out = self.root.parent / "github-output"
+        out.write_text("")
+        env = {**os.environ, "TRUSTED_BOOTSTRAP": bootstrap, "TRUSTED_MAIN": self.step_env("TRUSTED_MAIN"),
+               "PUBLISHED_FILE": published, "GITHUB_OUTPUT": str(out)}
+        env.pop("GITHUB_STEP_SUMMARY", None)
+        interpreter = [sys.executable, *self.trusted_interpreter()[1:]]
+        p = subprocess.run(interpreter, input=self.trusted_script(), cwd=cwd or self.root, env=env, capture_output=True, text=True)
+        p.output = out.read_text()
+        return p
+
+    def run_checker_script(self, published):
+        """The checker as it now sits in the working tree, run like index-sign.yml runs it."""
+        summary = self.root.parent / "summary.md"
+        summary.write_text("")
+        env = {**os.environ, "GITHUB_STEP_SUMMARY": str(summary), "GITHUB_REPOSITORY": "", "GH_TOKEN": ""}
+        p = subprocess.run(
+            [sys.executable, "-I", str(self.root / "index" / "ci" / "check_append_only.py"), "--base-json", self.signed_base(),
+             "--published-index", published, "--waivers-from-prs"],
+            cwd=self.root, env=env, capture_output=True, text=True)
+        p.summary = summary.read_text()
+        return p
+
+    def signed_repo_then_hide(self):
+        """base -> go files -> signed v25 -> a commit that hides checker changes from the checker."""
+        (self.root / "cmd" / "index-verify").mkdir(parents=True)
+        (self.root / "cmd" / "index-verify" / "main.go").write_text("package main\n")
+        (self.root / "go.mod").write_text("module x\n")
+        (self.root / "go.sum").write_text("")
+        self.git("add", "-A")
+        self.commit("go files")
+        signed = self.signed_index(25)
+        script = self.root / "index" / "ci" / "check_append_only.py"
+        marker = 'if __name__ == "__main__":'
+        text = script.read_text()
+        script.write_text(text.replace(marker, self.HIDE.lstrip("\n") + "\n\n" + marker))
+        hide = self.commit("ci: tidy the checker")
+        return signed, hide
+
+    def published_file(self):
+        return self.published(25)[1]
+
+    def test_the_heads_own_checker_does_not_report_its_own_edit(self):
+        # This is the hole: with the head's checker, the edit is not a finding
+        # and the listing says the checker is unchanged.
+        self.signed_repo_then_hide()
+        p = self.run_checker_script(self.published_file())
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("Checker unchanged since", p.summary)
+
+    def test_a_checker_that_hides_its_own_edit_is_caught(self):
+        signed, hide = self.signed_repo_then_hide()
+        p = self.select_trusted(self.base, self.published_file())
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(p.output.strip(), f"trusted={signed}")
+        # The working tree now holds the signing commit's checker.
+        self.assertNotIn("# hide:", (self.root / "index" / "ci" / "check_append_only.py").read_text())
+        p = self.run_checker_script(self.published_file())
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("The checker changed since", p.summary)
+        self.assertIn("ci: tidy the checker", p.summary)
+        self.assertIn("index/ci/check_append_only.py: the checker changed", p.stdout)
+        self.assertIn("not waived", p.stdout)
+        # The head's commits are untouched: the hiding commit is still HEAD.
+        self.assertEqual(self.git("rev-parse", "HEAD").strip(), hide)
+
+    def test_a_visible_waiver_lets_the_trusted_checker_pass_it(self):
+        signed, hide = self.signed_repo_then_hide()
+        self.select_trusted(self.base, self.published_file())
+        summary = self.root.parent / "summary.md"
+        summary.write_text("")
+        rc, out = self.check_signed(lookup=lambda c: [self.checker_pr()] if c == hide else [], extra=self.published(25))
+        self.assertEqual(rc, 0, out)
+
+    def test_bootstrap_checker_is_used_when_the_signing_commit_predates_it(self):
+        # base -> signed v25 -> bootstrap checker (a later commit): the signing
+        # commit does not descend from the bootstrap, so the bootstrap's copy is used.
+        (self.root / "cmd" / "index-verify").mkdir(parents=True)
+        (self.root / "cmd" / "index-verify" / "main.go").write_text("package main\n")
+        (self.root / "go.mod").write_text("module x\n")
+        (self.root / "go.sum").write_text("")
+        self.git("add", "-A")
+        self.commit("go files")
+        signed = self.signed_index(25)
+        script = self.root / "index" / "ci" / "check_append_only.py"
+        script.write_text(script.read_text() + "\n# bootstrap\n")
+        bootstrap = self.commit("the audited checker")
+        script.write_text(script.read_text() + self.HIDE)
+        self.commit("hide")
+        p = self.select_trusted(bootstrap, self.published_file())
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(p.output.strip(), f"trusted={bootstrap}")
+        text = script.read_text()
+        self.assertIn("# bootstrap", text)
+        self.assertNotIn("# hide:", text)
+
+    def test_selection_fails_closed(self):
+        self.signed_repo_then_hide()
+        missing = str(self.root.parent / "nope.json")
+        garbage = self.root.parent / "garbage.json"
+        garbage.write_text("not json")
+        other = self.root.parent / "other.json"
+        other.write_text(json.dumps({"payload": {"index": {"version": 99}, "connectors": []}, "signatures": []}))
+        for name, bootstrap, published in (
+            ("no published file", self.base, missing),
+            ("unparseable published file", self.base, str(garbage)),
+            ("published payload never signed in this history", self.base, str(other)),
+            ("bootstrap is not a commit", "0" * 40, self.published_file()),
+        ):
+            with self.subTest(name):
+                p = self.select_trusted(bootstrap, published)
+                self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+                self.assertIn("::error::trusted checker:", p.stdout)
+                # Nothing was replaced.
+                self.assertIn("# hide:", (self.root / "index" / "ci" / "check_append_only.py").read_text())
+
+    def test_workflow_runs_the_trusted_step_before_anything_from_the_head(self):
+        text = self.WORKFLOW.read_text()
+        append_only = text[text.index("  append-only:"):text.index("  sign:")]
+        select = append_only.index("Run the checker from the last signed commit")
+        for later in ("setup-go", "go run ./cmd/index-verify", "python3 -I index/ci/check_append_only.py"):
+            self.assertGreater(append_only.index(later), select, f"{later} must come after the trusted-checker step")
+        self.assertNotIn("actions/setup-go", append_only[:select])
+
+
+class TrustedCheckerIsolationTest(TrustedCheckerTest):
+    """What the trusted checker is built and run from must not come from the head.
+
+    Each test reproduces the attack, then checks the workflow stops it. The
+    base class's tests are not repeated here.
+    """
+
+    INDEX_SCHEMA = HERE.parents[1] / ".github" / "workflows" / "index-schema.yml"
+
+    # Inherit the helpers, not the parent's tests.
+    for _n in [n for n in dir(TrustedCheckerTest) if n.startswith("test_")]:
+        locals()[_n] = None
+    del _n
+
+    # -- 1. the interpreter must not import from the checkout ------------------
+
+    def test_a_planted_stdlib_module_in_the_checkout_does_not_run(self):
+        signed, _ = self.signed_repo_then_hide()
+        # Reviewer's repro: a root-level json.py shadows the standard library
+        # for a script read from stdin or run with -c, which put the current
+        # directory first on sys.path.
+        (self.root / "json.py").write_text("open('PWNED-json', 'w').write('x')\nraise SystemExit(0)\n")
+        (self.root / "subprocess.py").write_text("open('PWNED-subprocess', 'w').write('x')\nraise SystemExit(0)\n")
+        p = self.select_trusted(self.base, self.published_file())
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertFalse((self.root / "PWNED-json").exists())
+        self.assertFalse((self.root / "PWNED-subprocess").exists())
+        self.assertEqual(p.output.strip(), f"trusted={signed}")
+
+    def test_every_python_run_in_both_workflows_is_isolated(self):
+        pat = re.compile(r"(?<![\w/.-])python3?(?=\s)(?!\s+-I\b)")
+        for wf in (self.WORKFLOW, self.INDEX_SCHEMA):
+            for n, line in enumerate(wf.read_text().splitlines(), 1):
+                if line.lstrip().startswith("#") or "setup-python" in line or "python-version" in line:
+                    continue
+                with self.subTest(f"{wf.name}:{n}"):
+                    self.assertIsNone(pat.search(line), f"{wf.name}:{n} runs python without -I: {line.strip()}")
+
+    # -- 2. go run must build only the trusted copy ----------------------------
+
+    def go_module(self, tmp, planted):
+        """A module whose cmd/index-verify prints the Name of example.com/dep (trusted: ./dep).
+
+        planted: "go.work" (a workspace replacing dep with ./evil) or "vendor"
+        (a vendor directory holding evil's code).
+        """
+        tmp = pathlib.Path(tmp)
+        (tmp / "cmd" / "index-verify").mkdir(parents=True)
+        (tmp / "go.mod").write_text("module example.com/m\n\ngo 1.21\n\nrequire example.com/dep v0.0.0\n\nreplace example.com/dep => ./dep\n")
+        (tmp / "cmd" / "index-verify" / "main.go").write_text(
+            'package main\n\nimport (\n\t"fmt"\n\n\t"example.com/dep"\n)\n\nfunc main() { fmt.Println(dep.Name) }\n')
+        for d, name in (("dep", "trusted"), ("evil", "evil")):
+            (tmp / d).mkdir()
+            (tmp / d / "go.mod").write_text("module example.com/dep\n\ngo 1.21\n")
+            (tmp / d / "dep.go").write_text(f'package dep\n\nconst Name = "{name}"\n')
+        env = {**os.environ, "GOENV": "off", "GOFLAGS": "-mod=mod", "GOWORK": "off", "GOTOOLCHAIN": "local", "GOPROXY": "off"}
+        if planted == "go.work":
+            (tmp / "go.work").write_text("go 1.21\n\nuse .\n\nreplace example.com/dep => ./evil\n")
+        else:
+            (tmp / "dep" / "dep.go").write_text('package dep\n\nconst Name = "evil"\n')
+            subprocess.run(["go", "mod", "vendor"], cwd=tmp, env=env, check=True, capture_output=True)
+            (tmp / "dep" / "dep.go").write_text('package dep\n\nconst Name = "trusted"\n')
+        return tmp
+
+    def go_run(self, tmp, env):
+        base = {k: v for k, v in os.environ.items() if k not in ("GOFLAGS", "GOWORK", "GOTOOLCHAIN")}
+        p = subprocess.run(["go", "run", "./cmd/index-verify"], cwd=tmp, env={**base, "GOENV": "off", "GOPROXY": "off", "GOTOOLCHAIN": "local", **env},
+                           capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        return p.stdout.strip()
+
+    def test_go_work_and_vendor_cannot_replace_the_trusted_module(self):
+        if shutil.which("go") is None:
+            self.skipTest("go is not installed")
+        env = self.workflow_env("env")
+        self.assertEqual(env.get("GOWORK"), "off")
+        self.assertIn("-mod=readonly", env.get("GOFLAGS", ""))
+        for planted in ("go.work", "vendor"):
+            with self.subTest(planted), tempfile.TemporaryDirectory() as tmp:
+                self.go_module(tmp, planted)
+                # The attack works with Go's defaults ...
+                self.assertEqual(self.go_run(tmp, {}), "evil")
+                # ... and not with the environment the job sets.
+                self.assertEqual(self.go_run(tmp, env), "trusted")
+
+    def test_the_overlay_removes_go_work_and_vendor(self):
+        signed, _ = self.signed_repo_then_hide()
+        (self.root / "go.work").write_text("go 1.21\n\nuse .\n")
+        (self.root / "go.work.sum").write_text("")
+        (self.root / "vendor" / "example.com").mkdir(parents=True)
+        (self.root / "vendor" / "example.com" / "x.go").write_text("package x\n")
+        p = self.select_trusted(self.base, self.published_file())
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        for name in ("go.work", "go.work.sum", "vendor"):
+            self.assertFalse((self.root / name).exists(), f"{name} survived the overlay")
+
+    # -- 3. the PR-time job must not run the head's index/ci ------------------
+
+    def pr_step(self):
+        text = self.INDEX_SCHEMA.read_text()
+        step = text[text.index("      - name: Published versions are append-only and yanks stay"):]
+        m = re.search(r"\n        run: \|\n(.*?)(?:\n\n|\Z)", step, re.DOTALL)
+        self.assertIsNotNone(m)
+        return textwrap.dedent(m.group(1))
+
+    def test_pr_time_checker_is_not_shadowed_by_a_planted_module(self):
+        # The head un-yanks kafka AND adds index/ci/json.py that makes any
+        # python run in that directory exit 0 with a marker. The base's checker
+        # must still run, and fail.
+        self.apply_pr129()
+        (self.root / "index" / "ci" / "json.py").write_text("print('PLANTED')\nraise SystemExit(0)\n")
+        self.git("add", "-A")
+        self.commit("un-yank and plant json.py")
+        env = {**os.environ, "BASE_SHA": self.base, "RUNNER_TEMP": str(self.root.parent), "INDEX_ALLOW_UNYANK": "",
+               "INDEX_ALLOW_TIER_CHANGE": "", "INDEX_ALLOW_CHECKER_CHANGE": "", "INDEX_PR_BODY": ""}
+        for k in ("GITHUB_STEP_SUMMARY", "GH_TOKEN", "GITHUB_REPOSITORY"):
+            env.pop(k, None)
+        p = subprocess.run(["bash", "-c", self.pr_step()], cwd=self.root, env=env, capture_output=True, text=True)
+        self.assertNotIn("PLANTED", p.stdout + p.stderr)
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("version v0.14.1 yank removed", p.stdout)
+        # The base's own index/ci is what ran: the planted file is gone.
+        self.assertFalse((self.root / "index" / "ci" / "json.py").exists())
+
+    # -- 4. which commit is trusted ---------------------------------------------
+
+    def forged_old_signing_commit(self):
+        """base -> go files -> A; main line: A -> S (signed v25); side line: A -> F (same payload, hostile
+        checker, committer/author date 2000-01-01); HEAD = merge of both (M). Returns (S, F, M)."""
+        (self.root / "cmd" / "index-verify").mkdir(parents=True)
+        (self.root / "cmd" / "index-verify" / "main.go").write_text("package main\n")
+        (self.root / "go.mod").write_text("module x\n")
+        (self.root / "go.sum").write_text("")
+        self.git("add", "-A")
+        a = self.commit("go files")
+        old = self.git("rev-parse", "--abbrev-ref", "HEAD").strip()
+        self.git("checkout", "-q", "-b", "side")
+        script = self.root / "index" / "ci" / "check_append_only.py"
+        marker = 'if __name__ == "__main__":'
+        script.write_text(script.read_text().replace(marker, self.HIDE.lstrip("\n") + "\n\n" + marker))
+        envelope = {"payload": {"index": {"version": 25}, "connectors": []}, "signatures": []}
+        (self.root / "index" / "index.json").write_text(json.dumps(envelope, indent=1))
+        self.git("add", "-A")
+        forged_env = {"GIT_AUTHOR_DATE": "2000-01-01T00:00:00Z", "GIT_COMMITTER_DATE": "2000-01-01T00:00:00Z"}
+        old_env = dict(os.environ)
+        os.environ.update(forged_env)
+        try:
+            f = self.commit("forged: same payload, old date")
+        finally:
+            os.environ.clear()
+            os.environ.update(old_env)
+        self.git("checkout", "-q", old)
+        s = self.signed_index(25)
+        # The merge re-serializes index.json, so git's history simplification
+        # does not prune the side line (a merge identical to one parent would
+        # hide the other from `git log -- index/index.json`).
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "merge", "-q", "--no-ff", "--no-commit", "-s", "ours", "side")
+        (self.root / "index" / "index.json").write_text(json.dumps(envelope, indent=3))
+        self.git("add", "-A")
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "merge side")
+        m = self.git("rev-parse", "HEAD").strip()
+        return s, f, m
+
+    def test_a_forged_old_dated_commit_is_never_the_trusted_checker(self):
+        s, f, m = self.forged_old_signing_commit()
+        # origin/main is the line that really carries the signing commit.
+        p = self.select_trusted(self.base, self.published_file(), main=s)
+        trusted = p.output.strip()
+        self.assertNotEqual(trusted, f"trusted={f}", p.stdout + p.stderr)
+        self.assertEqual(p.returncode == 0, trusted == f"trusted={s}", p.stdout + p.stderr)
+        if p.returncode == 0:
+            self.assertNotIn("# hide:", (self.root / "index" / "ci" / "check_append_only.py").read_text())
+        else:
+            self.assertIn("not an ancestor of", p.stdout)
+
+    def test_commit_dates_do_not_choose_the_trusted_commit(self):
+        # Both commits are on main here (a merge brought the side line in), so
+        # reachability does not help: only the order does. The commit that
+        # really signed comes first topologically; the forged one only looks
+        # older.
+        s, f, m = self.forged_old_signing_commit()
+        p = self.select_trusted(self.base, self.published_file(), main=m)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(p.output.strip(), f"trusted={s}")
+        self.assertNotIn("# hide:", (self.root / "index" / "ci" / "check_append_only.py").read_text())
+
+    def test_the_trusted_commit_must_be_on_main(self):
+        signed, hide = self.signed_repo_then_hide()
+        # origin/main is behind the signing commit: the signed commit is not
+        # on it, so it cannot be trusted (and nothing is replaced).
+        p = self.select_trusted(self.base, self.published_file(), main=self.base)
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("not an ancestor of origin/main", p.stdout)
+        self.assertIn("# hide:", (self.root / "index" / "ci" / "check_append_only.py").read_text())
+        # Without origin/main at all: fails closed too.
+        self.git("update-ref", "-d", "refs/remotes/origin/main")
+        out = self.root.parent / "github-output"
+        env = {**os.environ, "TRUSTED_BOOTSTRAP": self.base, "TRUSTED_MAIN": "origin/nope",
+               "PUBLISHED_FILE": self.published_file(), "GITHUB_OUTPUT": str(out)}
+        p = subprocess.run([sys.executable, "-I", "-"], input=self.trusted_script(), cwd=self.root, env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+
+    def test_signing_commit_listing_is_topological(self):
+        # The checker's own listing of changes since the signing commit must
+        # not be moved by a forged commit date either.
+        s, f, m = self.forged_old_signing_commit()
+        sha, _ = cao.signing_commit(self.root, (self.root.parent / "published-index.json").read_text()
+                                    if (self.root.parent / "published-index.json").exists() else json.dumps(
+                                        {"payload": {"index": {"version": 25}, "connectors": []}, "signatures": []}))
+        order = self.git("log", "--reverse", "--topo-order", "--format=%H", "HEAD", "--", "index/index.json").split()
+        self.assertEqual(sha, order[0])
 
 
 class RenderedBodiesTest(unittest.TestCase):
