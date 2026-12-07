@@ -22,11 +22,13 @@ processors (`ai.chunk` and `ai.embed`).
    `registry/allow-tier-change` label, and a reason in the pull request.
    A maintainer checks every pinned artifact and sigstore bundle against the GitHub
    release before merging.
-3. After merge, a maintainer dispatches `index-sign` (`.github/workflows/index-sign.yml`). It is
-   gated on the `registry-signing` Environment's required reviewer, re-runs the entry validation
-   and `check_append_only.py --signed-base` (against the commit the current root signature came
-   from; the `allow-unyank`/`allow-tier-change` inputs carry a PR's approved opt-in),
-   assembles the payload, root-signs it with the ceremony key, and pushes the signed `index.json`
+3. After merge, a maintainer dispatches `index-sign` (`.github/workflows/index-sign.yml`). An
+   ungated first job verifies the current `index.json` root signature (`cmd/index-verify`,
+   `index.Verify` with the pinned root key) and runs `check_append_only.py` against the signed
+   payload, writing its findings to the run summary. A finding is waived only if the commit
+   that introduced it came from a merged pull request with the matching label. The signing job
+   then waits for the `registry-signing` Environment's required reviewer, re-runs the entry
+   validation, assembles the payload, root-signs it with the ceremony key, and pushes the signed `index.json`
    to `main` with the `registry-sign-deploy` deploy key. Merging an entry changes nothing a client
    sees until this runs.
 
@@ -61,7 +63,7 @@ index/
                          # run by index-schema.yml and before signing in index-sign.yml;
                          # check_append_only.py: no duplicate or removed version, no weakened yank,
                          # no tier change (PRs and pushes to main against the base revision;
-                         # index-sign.yml against the last root-sign commit);
+                         # index-sign.yml against the verified signed payload);
                          # spec-names.json; test_validate_entries.py. Artifact re-verification is
                          # still TODO (PR-2)
 ```

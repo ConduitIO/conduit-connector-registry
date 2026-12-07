@@ -173,9 +173,9 @@ class CommandTest(unittest.TestCase):
     def git(self, *args):
         return subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True, text=True).stdout
 
-    def run_check(self, rev, **env):
+    def run_check(self, *args, **env):
         return subprocess.run(
-            [sys.executable, str(self.root / "index" / "ci" / "check_append_only.py"), rev],
+            [sys.executable, str(self.root / "index" / "ci" / "check_append_only.py"), *args],
             capture_output=True,
             text=True,
             env={**os.environ, "INDEX_ALLOW_UNYANK": "", "INDEX_ALLOW_TIER_CHANGE": "", **env},
@@ -248,48 +248,126 @@ class CommandTest(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertIn("registry/allow-tier-change", p.stdout)
 
-    def sign(self, email="registry-signer@conduitdata.io", subject="chore(index): root-sign index/index.json"):
-        (self.root / "index" / "index.json").write_text(json.dumps({"payload": {"n": self.git("rev-parse", "HEAD")}}))
-        self.git("add", "index/index.json")
-        self.git("-c", "user.name=s", "-c", f"user.email={email}", "commit", "-q", "-m", subject)
+    # --- before signing: the base is the verified signed payload -------------
+
+    def signed_base(self):
+        """What cmd/index-verify writes for a signed index whose payload is the base fixture."""
+        path = self.root.parent / "signed-base.json"
+        path.write_text(json.dumps({"connectors/kafka.json": fixture("pr129-base-kafka.json")}))
+        return str(path)
+
+    def commit(self, msg, email="t@t"):
+        self.git("-c", "user.name=t", "-c", f"user.email={email}", "commit", "-qam", msg)
         return self.git("rev-parse", "HEAD").strip()
 
-    def commit_pr129(self):
+    def forge_signer_commit(self):
+        """The forged-commit repro from the #130 review: signer-bot author, root-sign subject,
+        a change to index/index.json. It used to make the un-yank the base."""
+        (self.root / "index" / "index.json").write_text("{}\n")
+        self.git("add", "index/index.json")
+        self.git("-c", "user.name=conduit-registry-signer[bot]", "-c", "user.email=registry-signer@conduitdata.io",
+                 "commit", "-q", "-m", "chore(index): root-sign index/index.json")
+
+    def check_signed(self, lookup=None, env=None):
+        """Run main() in process so the PR lookup can be faked; returns (exit code, stdout)."""
+        import contextlib
+        import io
+
+        out = io.StringIO()
+        old = dict(os.environ)
+        os.environ.update({"INDEX_ALLOW_UNYANK": "true", "INDEX_ALLOW_TIER_CHANGE": "true", **(env or {})})
+        os.environ.pop("GITHUB_STEP_SUMMARY", None)
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                rc = cao.main(["x", "--base-json", self.signed_base(), "--waivers-from-prs"], lookup=lookup, root=self.root)
+        finally:
+            os.environ.clear()
+            os.environ.update(old)
+        return rc, out.getvalue()
+
+    def test_forged_signer_commit_does_not_move_the_base(self):
         self.apply_pr129()
-        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "pr129")
+        self.commit("un-yank")
+        self.forge_signer_commit()
+        rc, out = self.check_signed(lookup=lambda sha: [])
+        self.assertEqual(rc, 1, out)
+        self.assertIn("version v0.14.1 yank removed", out)
 
-    def test_signed_base_catches_change_merged_after_signing(self):
-        self.sign()
-        self.commit_pr129()
-        p = self.run_check("--signed-base")
-        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
-        self.assertEqual(p.stdout.count("::error::"), 12, p.stdout)
+    def test_env_labels_do_not_waive_before_signing(self):
+        # Both label env vars are set by check_signed; they must be ignored.
+        self.apply_pr129()
+        self.commit("un-yank")
+        rc, out = self.check_signed(lookup=lambda sha: [])
+        self.assertEqual(rc, 1, out)
+        self.assertIn("did not come from a merged pull request", out)
 
-    def test_signed_base_unchanged_passes(self):
-        signed = self.sign()
-        p = self.run_check("--signed-base")
-        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        self.assertIn(signed, p.stdout)
+    def pr(self, number, *labels, merged=True):
+        return {"number": number, "merged_at": "2026-12-06T00:00:00Z" if merged else None,
+                "labels": [{"name": n} for n in labels]}
 
-    def test_signed_base_uses_the_last_signing(self):
-        self.commit_pr129()
-        self.sign()  # pr129 was signed in; nothing new since
-        self.assertEqual(self.run_check("--signed-base").returncode, 0)
+    def test_waiver_from_labeled_merged_pr(self):
+        self.apply_pr129()
+        sha = self.commit("un-yank")
+        rc, out = self.check_signed(lookup=lambda c: [self.pr(7, "registry/allow-unyank")] if c == sha else [])
+        self.assertEqual(rc, 0, out)
+        self.assertIn("carries registry/allow-unyank", out)
 
-    def test_signed_base_missing_fails_closed(self):
-        self.sign(email="someone@example.com")  # not the signer bot
-        self.commit_pr129()
-        p = self.run_check("--signed-base")
+    def test_waiver_refused_without_label_or_merge(self):
+        self.apply_pr129()
+        sha = self.commit("un-yank")
+        for pulls in ([self.pr(7)], [self.pr(7, "registry/allow-tier-change")], [self.pr(7, "registry/allow-unyank", merged=False)], []):
+            with self.subTest(pulls=pulls):
+                rc, out = self.check_signed(lookup=lambda c, p=pulls: p if c == sha else [])
+                self.assertEqual(rc, 1, out)
+
+    def test_waiver_lookup_failure_fails_closed(self):
+        self.apply_pr129()
+        self.commit("un-yank")
+
+        def boom(sha):
+            raise OSError("api down")
+
+        rc, out = self.check_signed(lookup=boom)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("api down", out)
+
+    def test_waiver_needs_a_token_and_repository(self):
+        self.apply_pr129()
+        self.commit("un-yank")
+        rc, out = self.check_signed(lookup=None, env={"GH_TOKEN": "", "GITHUB_REPOSITORY": ""})
+        self.assertEqual(rc, 1, out)
+        self.assertIn("GITHUB_REPOSITORY/GH_TOKEN not set", out)
+
+    def test_waiver_follows_the_commit_that_introduced_the_finding(self):
+        # A labeled PR adds a version; a later unlabeled direct push un-yanks.
+        # The un-yank must be attributed to the later commit and fail.
+        self.write_entry(lambda d: d["versions"].append({**d["versions"][-1], "version": "v9.9.9"}))
+        labeled = self.commit("add v9.9.9")
+        self.write_entry(lambda d: next(v for v in d["versions"] if v["version"] == "v0.14.1").pop("yanked"))
+        self.commit("sneak un-yank")
+        rc, out = self.check_signed(lookup=lambda c: [self.pr(8, "registry/allow-unyank")] if c == labeled else [])
+        self.assertEqual(rc, 1, out)
+        self.assertIn("did not come from a merged pull request", out)
+
+    def test_waiver_survives_a_later_unrelated_commit(self):
+        self.write_entry(lambda d: next(v for v in d["versions"] if v["version"] == "v0.14.1").pop("yanked"))
+        unyank = self.commit("un-yank")
+        self.write_entry(lambda d: d["versions"].append({**d["versions"][-1], "version": "v9.9.9"}))
+        self.commit("add v9.9.9")
+        rc, out = self.check_signed(lookup=lambda c: [self.pr(9, "registry/allow-unyank")] if c == unyank else [])
+        self.assertEqual(rc, 0, out)
+
+    def test_duplicate_not_waivable_before_signing(self):
+        self.write_entry(self.duplicate_first)
+        sha = self.commit("dup")
+        rc, out = self.check_signed(lookup=lambda c: [self.pr(10, "registry/allow-unyank", "registry/allow-tier-change")])
+        self.assertEqual(rc, 1, out)
+        self.assertIn("listed more than once", out)
+
+    def test_missing_signed_base_fails_closed(self):
+        p = self.run_check("--base-json", str(self.root / "nope.json"))
         self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
-        self.assertIn("no root-sign commit", p.stdout)
 
-    def test_signed_base_hand_edited_index_fails_closed(self):
-        self.sign()
-        (self.root / "index" / "index.json").write_text("{}")
-        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "edit")
-        p = self.run_check("--signed-base")
-        self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
-        self.assertIn("changed outside index-sign", p.stdout)
 
 if __name__ == "__main__":
     unittest.main()

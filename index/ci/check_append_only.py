@@ -38,12 +38,20 @@ cannot tell whether the change is safe, so it does not guess.
 
 Usage:
   check_append_only.py <base-git-revision>
-  check_append_only.py --signed-base
-      Base is the commit that wrote the root signature index/index.json
-      carries now: the newest commit by the signer bot that touched
-      index/index.json, required to hold the same index/index.json as HEAD.
-      index-sign.yml uses this before signing. It fails when no such commit
-      exists, and never falls back to HEAD~1.
+      Pull requests (index-schema.yml): the base is the PR's base branch and the
+      labels arrive as INDEX_ALLOW_UNYANK / INDEX_ALLOW_TIER_CHANGE.
+  check_append_only.py --base-json <file> --waivers-from-prs
+      Before signing (index-sign.yml): <file> is written by cmd/index-verify,
+      which verifies index/index.json's root signature with index.Verify and the
+      pinned root key and emits the signed payload's entries. The base is what
+      clients trust, so no commit metadata can choose it. Labels are not read
+      from the environment: a waivable finding passes only when the commit that
+      introduced it (found in git history) belongs to a merged pull request
+      carrying the matching label (GitHub commits/{sha}/pulls API, token in
+      GH_TOKEN, repository in GITHUB_REPOSITORY). Any lookup failure, or a
+      commit with no such pull request (a direct push), fails the check.
+
+Findings are also written to $GITHUB_STEP_SUMMARY when it is set.
 """
 
 import json
@@ -51,12 +59,11 @@ import os
 import pathlib
 import subprocess
 import sys
+import urllib.request
 
 DIRS = ("connectors", "processors")
 UNYANK_LABEL = "registry/allow-unyank"
 TIER_LABEL = "registry/allow-tier-change"
-SIGNER_EMAIL = "registry-signer@conduitdata.io"
-SIGN_SUBJECT = "chore(index): root-sign index/index.json"
 
 FATAL, UNYANK, TIER = "fatal", "unyank", "tier"
 
@@ -70,7 +77,7 @@ def duplicates(path, entry, side):
     for v in versions_of(entry):
         key = v.get("version")
         if key in seen:
-            out.append((FATAL, f"index/{path}: version {key} is listed more than once ({side})"))
+            out.append((FATAL, (path, key, "duplicate"), f"index/{path}: version {key} is listed more than once ({side})"))
         seen.add(key)
     return out
 
@@ -80,7 +87,15 @@ def valid_yank(y):
 
 
 def compare(base, head):
-    """(kind, message) findings for head relative to base.
+    """(kind, message) findings for head relative to base."""
+    return [(kind, msg) for kind, _, msg in compare_keyed(base, head)]
+
+
+def compare_keyed(base, head):
+    """(kind, key, message) findings for head relative to base.
+
+    The key names what is weakened (path, version, field) independently of
+    the current value, so the commit that introduced a finding can be found.
 
     base and head map a path such as "connectors/kafka.json" to its parsed
     entry; a path missing from head means the file was removed.
@@ -93,13 +108,13 @@ def compare(base, head):
         out += duplicates(path, b, "base")
         h = head.get(path)
         if h is None:
-            out.append((UNYANK, f"index/{path}: entry file removed (it lists {len(versions_of(b))} published versions)"))
+            out.append((UNYANK, (path, "file"), f"index/{path}: entry file removed (it lists {len(versions_of(b))} published versions)"))
             continue
         if "revocation" in b and "revocation" not in h:
-            out.append((UNYANK, f"index/{path}: revocation removed"))
+            out.append((UNYANK, (path, "revocation"), f"index/{path}: revocation removed"))
         if "tier" in b and h.get("tier") != b["tier"]:
             now = json.dumps(h["tier"]) if "tier" in h else "absent"
-            out.append((TIER, f"index/{path}: tier changed from {json.dumps(b['tier'])} to {now}"))
+            out.append((TIER, (path, "tier"), f"index/{path}: tier changed from {json.dumps(b['tier'])} to {now}"))
         # Every head entry with a given version is checked, so a weakened
         # duplicate cannot hide behind a strong one in either order.
         head_versions = {}
@@ -109,16 +124,16 @@ def compare(base, head):
             version = bv.get("version")
             copies = head_versions.get(version)
             if not copies:
-                out.append((UNYANK, f"index/{path}: version {version} removed"))
+                out.append((UNYANK, (path, version, "removed"), f"index/{path}: version {version} removed"))
                 continue
             for nv in copies:
                 if "yanked" in bv and not valid_yank(nv.get("yanked")):
                     reason = bv["yanked"].get("reason", "") if isinstance(bv["yanked"], dict) else ""
                     now = json.dumps(nv["yanked"]) if "yanked" in nv else "absent"
-                    out.append((UNYANK, f"index/{path}: version {version} yank removed or invalid, now {now} (was: {reason!r})"))
+                    out.append((UNYANK, (path, version, "yanked"), f"index/{path}: version {version} yank removed or invalid, now {now} (was: {reason!r})"))
                 if bv.get("deprecated") is True and nv.get("deprecated") is not True:
                     now = json.dumps(nv["deprecated"]) if "deprecated" in nv else "absent"
-                    out.append((UNYANK, f"index/{path}: version {version} deprecated changed from true to {now}"))
+                    out.append((UNYANK, (path, version, "deprecated"), f"index/{path}: version {version} deprecated changed from true to {now}"))
     return out
 
 
@@ -126,19 +141,68 @@ def git(root, *args):
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout
 
 
-def signed_base(root):
-    """The commit that wrote HEAD's index/index.json, or an error string."""
-    log = git(root, "log", "--format=%H%x09%ae%x09%s", "HEAD", "--", "index/index.json").splitlines()
-    for line in log:
-        sha, email, subject = (line.split("\t", 2) + ["", ""])[:3]
-        if email == SIGNER_EMAIL and subject == SIGN_SUBJECT:
-            if git(root, "rev-parse", f"{sha}:index/index.json") != git(root, "rev-parse", "HEAD:index/index.json"):
-                return None, (
-                    f"index/index.json at HEAD differs from the one the last root-sign commit {sha[:12]} wrote; "
-                    "the signed index was changed outside index-sign"
-                )
-            return sha, None
-    return None, "no root-sign commit found in the history of index/index.json (shallow clone?)"
+def entry_at(root, rev, path):
+    """Parsed index/<path> at rev, or None when the file does not exist there."""
+    p = subprocess.run(["git", "-C", str(root), "show", f"{rev}:index/{path}"], capture_output=True, text=True)
+    if p.returncode != 0:
+        if "does not exist" in p.stderr or "exists on disk, but not in" in p.stderr:
+            return None
+        raise subprocess.CalledProcessError(p.returncode, p.args, p.stdout, p.stderr)
+    return json.loads(p.stdout)
+
+
+def introducing_commit(root, base, key):
+    """The commit that introduced finding key, walking index/<path>'s history back from HEAD.
+
+    It is the oldest commit of the newest unbroken run of commits whose version
+    of the file shows the finding. Returns None when HEAD does not show it.
+    """
+    path = key[0]
+    commits = git(root, "log", "--format=%H", "HEAD", "--", f"index/{path}").split()
+    found = None
+    for sha in commits:
+        e = entry_at(root, sha, path)
+        keys = {k for _, k, _ in compare_keyed({path: base[path]}, {} if e is None else {path: e})}
+        if key not in keys:
+            break
+        found = sha
+    return found
+
+
+def github_pulls(repo, sha, token):
+    """Pull requests GitHub associates with commit sha (GET /repos/{repo}/commits/{sha}/pulls)."""
+    req = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/commits/{sha}/pulls?per_page=100",
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {token}",
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.load(resp)
+
+
+def pr_waiver(root, base, key, label, lookup):
+    """(True, why) when the finding came in through a merged PR carrying label, else (False, why)."""
+    try:
+        sha = introducing_commit(root, base, key)
+    except (subprocess.CalledProcessError, json.JSONDecodeError) as err:
+        return False, f"cannot find the commit that introduced it: {err}"
+    if sha is None:
+        return False, "cannot find the commit that introduced it in git history"
+    try:
+        pulls = lookup(sha)
+    except Exception as err:  # noqa: BLE001 - any failure means "not proven", which fails the check
+        return False, f"cannot look up the pull request for {sha[:12]}: {err}"
+    merged = [p for p in pulls if isinstance(p, dict) and p.get("merged_at")]
+    if not merged:
+        return False, f"{sha[:12]} did not come from a merged pull request"
+    for p in merged:
+        if label in [l.get("name") for l in p.get("labels") or [] if isinstance(l, dict)]:
+            return True, f"introduced by {sha[:12]} in #{p.get('number')}, which carries {label}"
+    numbers = ", ".join(f"#{p.get('number')}" for p in merged)
+    return False, f"introduced by {sha[:12]} in {numbers}, which does not carry {label}"
 
 
 def load_base(root, rev):
@@ -163,47 +227,93 @@ def load_head(root):
     return out
 
 
-def main(argv):
-    if len(argv) != 2 or not argv[1]:
-        print("::error::check_append_only.py needs the base git revision (or --signed-base) to compare against")
-        return 2
-    root = pathlib.Path(__file__).resolve().parents[2]
-    try:
-        rev = argv[1]
-        if rev == "--signed-base":
-            rev, err = signed_base(root)
-            if err:
-                print(f"::error::cannot find the signed base: {err}")
-                return 2
-        base = load_base(root, rev)
-        head = load_head(root)
-    except (subprocess.CalledProcessError, json.JSONDecodeError, OSError) as err:
-        detail = getattr(err, "stderr", "") or err
-        print(f"::error::cannot compare entry files with base {argv[1]}: {str(detail).strip()}")
+def summary(lines):
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    with open(path, "a") as f:
+        f.write("## Published versions are append-only\n\n" + "\n".join(lines) + "\n")
+
+
+def main(argv, lookup=None, root=None):
+    args = argv[1:]
+    from_prs = "--waivers-from-prs" in args
+    args = [a for a in args if a != "--waivers-from-prs"]
+    root = root or pathlib.Path(__file__).resolve().parents[2]
+    if len(args) == 2 and args[0] == "--base-json" and args[1]:
+        label_base = f"the signed payload ({args[1]})"
+        try:
+            base = json.loads(pathlib.Path(args[1]).read_text())
+            if not isinstance(base, dict):
+                raise ValueError("not a JSON object")
+            head = load_head(root)
+        except (OSError, ValueError) as err:
+            print(f"::error::cannot read the signed base {args[1]}: {err}")
+            return 2
+    elif len(args) == 1 and args[0] and not args[0].startswith("-"):
+        label_base = args[0]
+        try:
+            base = load_base(root, args[0])
+            head = load_head(root)
+        except (subprocess.CalledProcessError, json.JSONDecodeError, OSError) as err:
+            detail = getattr(err, "stderr", "") or err
+            print(f"::error::cannot compare entry files with base {args[0]}: {str(detail).strip()}")
+            return 2
+    else:
+        print("::error::usage: check_append_only.py <base-git-revision> | --base-json <file> [--waivers-from-prs]")
         return 2
     if not base:
-        print(f"::error::base {rev} has no entry files under index/connectors or index/processors")
+        print(f"::error::base {label_base} has no entry files under index/connectors or index/processors")
         return 2
 
-    waived = {
-        UNYANK: os.environ.get("INDEX_ALLOW_UNYANK") == "true",
-        TIER: os.environ.get("INDEX_ALLOW_TIER_CHANGE") == "true",
-        FATAL: False,
-    }
     label = {UNYANK: UNYANK_LABEL, TIER: TIER_LABEL}
-    findings = compare(base, head)
-    failing = [(k, m) for k, m in findings if not waived[k]]
-    for kind, msg in findings:
-        if waived[kind]:
-            print(f"::warning::{msg} (allowed by the {label[kind]} label)")
-    for kind, msg in failing:
+    findings = compare_keyed(base, head)
+    failing, report = [], []
+    if from_prs:
+        if lookup is None:
+            repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GH_TOKEN")
+            lookup = (lambda sha: github_pulls(repo, sha, token)) if repo and token else None
+        for kind, key, msg in findings:
+            if kind == FATAL:
+                failing.append(msg)
+                continue
+            if lookup is None:
+                ok, why = False, "GITHUB_REPOSITORY/GH_TOKEN not set, so no pull request can be checked"
+            else:
+                ok, why = pr_waiver(root, base, key, label[kind], lookup)
+            if ok:
+                print(f"::warning::{msg} (waived: {why})")
+                report.append(f"- waived: {msg} ({why})")
+            else:
+                failing.append(f"{msg} (not waived: {why})")
+    else:
+        waived = {
+            UNYANK: os.environ.get("INDEX_ALLOW_UNYANK") == "true",
+            TIER: os.environ.get("INDEX_ALLOW_TIER_CHANGE") == "true",
+            FATAL: False,
+        }
+        for kind, _, msg in findings:
+            if waived[kind]:
+                print(f"::warning::{msg} (allowed by the {label[kind]} label)")
+                report.append(f"- waived by {label[kind]}: {msg}")
+            else:
+                failing.append(msg)
+    for msg in failing:
         print(f"::error::{msg}")
+        report.append(f"- **failing**: {msg}")
     if failing:
-        hints = sorted({label[k] for k, _ in failing if k in label})
-        hint = f" If intended, a maintainer adds the {' / '.join(hints)} label and states why in the pull request." if hints else ""
-        print(f"{len(failing)} finding(s) against base {rev}.{hint}", file=sys.stderr)
+        kinds = {k for k, _, m in findings if k in label}
+        hint = (
+            f" If intended, a maintainer adds the {' / '.join(sorted(label[k] for k in kinds))} label to the pull request that makes the change and states why."
+            if kinds
+            else ""
+        )
+        print(f"{len(failing)} finding(s) against base {label_base}.{hint}", file=sys.stderr)
+        summary([f"Base: {label_base}", ""] + report)
         return 1
-    print(f"no published version removed, duplicated or weakened and no tier changed (base {rev})")
+    ok = f"no published version removed, duplicated or weakened and no tier changed (base {label_base})"
+    print(ok)
+    summary([ok] + ([""] + report if report else []))
     return 0
 
 
