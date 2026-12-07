@@ -19,14 +19,18 @@ processors (`ai.chunk` and `ai.embed`).
    or invalidates a version's `yanked`, drops a `deprecated: true` or an entry's `revocation`,
    or removes or changes a top-level `tier`, compared with the base branch. An intended un-yank
    or removal needs the `registry/allow-unyank` label, an intended tier change the
-   `registry/allow-tier-change` label, and a reason in the pull request.
+   `registry/allow-tier-change` label, and in either case a reason plus one body line per waived
+   item (`allow-unyank: kafka v0.14.1`, `allow-unyank: kafka *` for a removed file or revocation,
+   `allow-tier-change: elasticsearch`). A label waives nothing the body does not name.
    A maintainer checks every pinned artifact and sigstore bundle against the GitHub
    release before merging.
 3. After merge, a maintainer dispatches `index-sign` (`.github/workflows/index-sign.yml`). An
-   ungated first job verifies the current `index.json` root signature (`cmd/index-verify`,
-   `index.Verify` with the pinned root key) and runs `check_append_only.py` against the signed
-   payload, writing its findings to the run summary. A finding is waived only if the commit
-   that introduced it came from a merged pull request with the matching label. The signing job
+   ungated first job verifies the root signatures of the local `index.json` and of the published
+   index (`cmd/index-verify`, `index.Verify` with the pinned root key), refuses a local
+   `index.version` older than the published one, and runs `check_append_only.py` against both
+   signed payloads. The run summary lists its findings and any change to the checker since the
+   published index. A finding is waived only if the commit that introduced it came from a merged
+   pull request with the matching label and body line. The signing job
    then waits for the `registry-signing` Environment's required reviewer, re-runs the entry
    validation, assembles the payload, root-signs it with the ceremony key, and pushes the signed `index.json`
    to `main` with the `registry-sign-deploy` deploy key. Merging an entry changes nothing a client

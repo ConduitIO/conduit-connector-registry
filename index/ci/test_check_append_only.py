@@ -23,6 +23,7 @@ sys.path.insert(0, str(HERE))
 import check_append_only as cao  # noqa: E402
 
 YANKED = ["v0.14.1", "v0.14.2", "v0.15.0", "v0.16.0", "v0.17.0", "v0.18.0"]
+UNYANK_BODY = "Why: reviewed.\n" + "\n".join(f"allow-unyank: kafka {v}" for v in YANKED) + "\n"
 
 
 def fixture(name):
@@ -194,13 +195,32 @@ class CommandTest(unittest.TestCase):
         self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
         self.assertEqual(p.stdout.count("::error::"), 12, p.stdout)
         self.assertIn("version v0.14.1 yank removed or invalid", p.stdout)
-        self.assertIn("registry/allow-unyank", p.stderr)
+        self.assertIn("allow-unyank: kafka v0.14.1", p.stderr)
 
     def test_pr129_with_opt_in_label_passes_with_warnings(self):
         self.apply_pr129()
-        p = self.run_check(self.base, INDEX_ALLOW_UNYANK="true")
+        p = self.run_check(self.base, INDEX_ALLOW_UNYANK="true", INDEX_PR_BODY=UNYANK_BODY)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertEqual(p.stdout.count("::warning::"), 12, p.stdout)
+
+    def test_label_without_body_lines_fails(self):
+        self.apply_pr129()
+        p = self.run_check(self.base, INDEX_ALLOW_UNYANK="true")
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("lacks the line `allow-unyank: kafka v0.14.1`", p.stdout)
+
+    def test_label_waives_only_the_named_versions(self):
+        self.apply_pr129()
+        body = UNYANK_BODY.replace("allow-unyank: kafka v0.18.0\n", "")
+        p = self.run_check(self.base, INDEX_ALLOW_UNYANK="true", INDEX_PR_BODY=body)
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertEqual(p.stdout.count("::error::"), 2, p.stdout)  # v0.18.0 yank + deprecation
+        self.assertIn("v0.18.0", p.stdout)
+
+    def test_body_line_must_name_the_connector(self):
+        self.apply_pr129()
+        p = self.run_check(self.base, INDEX_ALLOW_UNYANK="true", INDEX_PR_BODY=UNYANK_BODY.replace("kafka", "postgres"))
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
 
     def test_unknown_base_fails_closed(self):
         p = self.run_check("0" * 40)
@@ -244,7 +264,8 @@ class CommandTest(unittest.TestCase):
         self.write_entry(lambda d: d.pop("tier"))
         self.assertEqual(self.run_check(base).returncode, 1)
         self.assertEqual(self.run_check(base, INDEX_ALLOW_UNYANK="true").returncode, 1)
-        p = self.run_check(base, INDEX_ALLOW_TIER_CHANGE="true")
+        self.assertEqual(self.run_check(base, INDEX_ALLOW_TIER_CHANGE="true").returncode, 1)  # no body line
+        p = self.run_check(base, INDEX_ALLOW_TIER_CHANGE="true", INDEX_PR_BODY="allow-tier-change: kafka")
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertIn("registry/allow-tier-change", p.stdout)
 
@@ -268,18 +289,19 @@ class CommandTest(unittest.TestCase):
         self.git("-c", "user.name=conduit-registry-signer[bot]", "-c", "user.email=registry-signer@conduitdata.io",
                  "commit", "-q", "-m", "chore(index): root-sign index/index.json")
 
-    def check_signed(self, lookup=None, env=None):
+    def check_signed(self, lookup=None, env=None, extra=None, bases=None):
         """Run main() in process so the PR lookup can be faked; returns (exit code, stdout)."""
         import contextlib
         import io
 
         out = io.StringIO()
         old = dict(os.environ)
-        os.environ.update({"INDEX_ALLOW_UNYANK": "true", "INDEX_ALLOW_TIER_CHANGE": "true", **(env or {})})
         os.environ.pop("GITHUB_STEP_SUMMARY", None)
+        os.environ.update({"INDEX_ALLOW_UNYANK": "true", "INDEX_ALLOW_TIER_CHANGE": "true", **(env or {})})
         try:
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-                rc = cao.main(["x", "--base-json", self.signed_base(), "--waivers-from-prs"], lookup=lookup, root=self.root)
+                base_args = [a for b in (bases or [self.signed_base()]) for a in ("--base-json", b)]
+                rc = cao.main(["x", *base_args, *(extra or []), "--waivers-from-prs"], lookup=lookup, root=self.root)
         finally:
             os.environ.clear()
             os.environ.update(old)
@@ -301,9 +323,17 @@ class CommandTest(unittest.TestCase):
         self.assertEqual(rc, 1, out)
         self.assertIn("did not come from a merged pull request", out)
 
-    def pr(self, number, *labels, merged=True):
+    def pr(self, number, *labels, merged=True, body=UNYANK_BODY):
         return {"number": number, "merged_at": "2026-12-06T00:00:00Z" if merged else None,
-                "labels": [{"name": n} for n in labels]}
+                "labels": [{"name": n} for n in labels], "body": body}
+
+    def test_waiver_needs_the_body_line_in_the_pr(self):
+        self.apply_pr129()
+        sha = self.commit("un-yank")
+        body = UNYANK_BODY.replace("allow-unyank: kafka v0.15.0\n", "")
+        rc, out = self.check_signed(lookup=lambda c: [self.pr(7, "registry/allow-unyank", body=body)] if c == sha else [])
+        self.assertEqual(rc, 1, out)
+        self.assertIn("but not the line `allow-unyank: kafka v0.15.0`", out)
 
     def test_waiver_from_labeled_merged_pr(self):
         self.apply_pr129()
@@ -363,6 +393,76 @@ class CommandTest(unittest.TestCase):
         rc, out = self.check_signed(lookup=lambda c: [self.pr(10, "registry/allow-unyank", "registry/allow-tier-change")])
         self.assertEqual(rc, 1, out)
         self.assertIn("listed more than once", out)
+
+    # --- replay of an older signed envelope (#130 review, round 3) ----------
+
+    def payload_entries(self, envelope_fixture):
+        env = json.loads((HERE.parents[1] / "cmd" / "index-verify" / "testdata" / envelope_fixture).read_text())
+        return {f"connectors/{c['name']}.json": c for c in env["payload"]["connectors"]}
+
+    def write_base(self, name, entries):
+        path = self.root.parent / name
+        path.write_text(json.dumps(entries))
+        return str(path)
+
+    def unyank_on_v25(self):
+        v25 = self.payload_entries("index-v25-be25789.json")["connectors/kafka.json"]
+        unyanked = copy.deepcopy(v25)
+        v = version(unyanked, "v0.14.1")
+        del v["yanked"]
+        v["deprecated"] = False
+        (self.root / "index" / "connectors" / "kafka.json").write_text(json.dumps(unyanked, indent=1))
+        self.commit("un-yank after replaying index.json")
+        stale = self.write_base("stale.json", {"connectors/kafka.json": self.payload_entries("index-v23-51ed9b7.json")["connectors/kafka.json"]})
+        published = self.write_base("published.json", {"connectors/kafka.json": v25})
+        return stale, published
+
+    def test_replayed_envelope_alone_misses_the_unyank(self):
+        # The reviewer's replay: with only the replayed v23 payload (signed
+        # before #128) as base, the un-yank passes. This is the hole.
+        stale, _ = self.unyank_on_v25()
+        rc, out = self.check_signed(lookup=lambda c: [], bases=[stale])
+        self.assertEqual(rc, 0, out)
+
+    def test_replayed_envelope_plus_published_base_fails(self):
+        stale, published = self.unyank_on_v25()
+        rc, out = self.check_signed(lookup=lambda c: [], bases=[stale, published])
+        self.assertEqual(rc, 1, out)
+        self.assertIn("version v0.14.1 yank removed", out)
+        self.assertIn("version v0.14.1 deprecated changed", out)
+
+    # --- checker changes since the published index ---------------------------
+
+    def signed_index(self, version_):
+        (self.root / "index" / "index.json").write_text(json.dumps({"payload": {"index": {"version": version_}}}))
+        self.git("add", "index/index.json")
+        return self.commit(f"sign v{version_}")
+
+    def test_summary_lists_checker_changes_since_published(self):
+        self.signed_index(25)
+        script = self.root / "index" / "ci" / "check_append_only.py"
+        script.write_text(script.read_text() + "\n# weakened\n")
+        self.commit("weaken the checker")
+        summary_file = self.root.parent / "summary.md"
+        rc, out = self.check_signed(lookup=lambda c: [], env={"GITHUB_STEP_SUMMARY": str(summary_file)}, extra=["--published-version", "25"])
+        self.assertEqual(rc, 0, out)
+        text = summary_file.read_text()
+        self.assertIn("The checker changed since", text)
+        self.assertIn("index/ci/check_append_only.py", text)
+        self.assertIn("weaken the checker", text)
+
+    def test_summary_says_checker_unchanged(self):
+        self.signed_index(25)
+        summary_file = self.root.parent / "summary.md"
+        rc, out = self.check_signed(lookup=lambda c: [], env={"GITHUB_STEP_SUMMARY": str(summary_file)}, extra=["--published-version", "25"])
+        self.assertEqual(rc, 0, out)
+        self.assertIn("Checker unchanged since", summary_file.read_text())
+
+    def test_unknown_published_version_fails_closed(self):
+        self.signed_index(24)
+        rc, out = self.check_signed(lookup=lambda c: [], extra=["--published-version", "25"])
+        self.assertEqual(rc, 2, out)
+        self.assertIn("published index.version 25", out)
 
     def test_missing_signed_base_fails_closed(self):
         p = self.run_check("--base-json", str(self.root / "nope.json"))

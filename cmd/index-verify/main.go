@@ -23,6 +23,15 @@
 // subjects, clone depth) can choose it: a forged "root-sign" commit does not
 // change which payload carries a valid signature.
 //
+// A valid signature is not enough: every envelope ever signed still
+// verifies, so a pushed-back older index.json would move the base to before a
+// yank. index-verify therefore also fetches the published index
+// (-published-url, https://registry.conduitdata.io/index.json, the high-water
+// mark clients have seen), verifies it with the same key, refuses when the
+// local signed index.version is lower, or equal with a different payload, and
+// writes the published entries to -published-out as a second base. A failed
+// fetch or verification fails the run: a human decides, not a fallback.
+//
 // root.pub.pem is a byte-identical copy of
 // ConduitIO/conduit cmd/conduit/root/connectors/trustanchors/root.pub.pem,
 // the key released Conduit builds verify the served index with. A root key
@@ -30,6 +39,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/ed25519"
 	"crypto/x509"
 	_ "embed"
@@ -38,7 +48,10 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
+	"net/http"
 	"os"
+	"time"
 
 	"github.com/conduitio/conduit/pkg/registry/index"
 )
@@ -46,21 +59,37 @@ import (
 //go:embed root.pub.pem
 var pinnedRoot []byte
 
+// maxIndexBytes bounds the published index download (it is ~300 KB today).
+const maxIndexBytes = 32 << 20
+
+type config struct {
+	in, out, rootPEMPath       string
+	publishedURL, publishedOut string
+	publishedVersionOut        string
+	httpClient                 *http.Client
+}
+
 func main() {
-	in := flag.String("in", "index/index.json", "signed index envelope to verify")
-	out := flag.String("out", "", "file to write the signed entries to (required)")
-	rootPEM := flag.String("root-pub", "", "PEM root public key to verify with instead of the pinned one (tests only)")
+	var c config
+	flag.StringVar(&c.in, "in", "index/index.json", "signed index envelope to verify")
+	flag.StringVar(&c.out, "out", "", "file to write the signed entries to (required)")
+	flag.StringVar(&c.rootPEMPath, "root-pub", "", "PEM root public key to verify with instead of the pinned one (tests only)")
+	flag.StringVar(&c.publishedURL, "published-url", "https://registry.conduitdata.io/index.json", "published index to compare versions with")
+	flag.StringVar(&c.publishedOut, "published-out", "", "file to write the published index's signed entries to (required)")
+	flag.StringVar(&c.publishedVersionOut, "published-version-out", "", "optional file to write the published index.version to")
 	flag.Parse()
-	if err := run(*in, *out, *rootPEM); err != nil {
+	c.httpClient = &http.Client{Timeout: 60 * time.Second}
+	if err := run(c); err != nil {
 		fmt.Fprintln(os.Stderr, "::error::index-verify: "+err.Error())
 		os.Exit(1)
 	}
 }
 
-func run(in, out, rootPEMPath string) error {
-	if out == "" {
-		return errors.New("-out is required")
+func run(c config) error {
+	if c.out == "" || c.publishedOut == "" {
+		return errors.New("-out and -published-out are required")
 	}
+	in, out, rootPEMPath := c.in, c.out, c.rootPEMPath
 	keyPEM := pinnedRoot
 	if rootPEMPath != "" {
 		b, err := os.ReadFile(rootPEMPath)
@@ -77,11 +106,102 @@ func run(in, out, rootPEMPath string) error {
 	if err != nil {
 		return err
 	}
-	b, err := json.Marshal(entries)
+	published, err := fetch(c.httpClient, c.publishedURL)
+	if err != nil {
+		return fmt.Errorf("fetching the published index %s: %w", c.publishedURL, err)
+	}
+	publishedEntries, err := signedEntries(published, keyPEM)
+	if err != nil {
+		return fmt.Errorf("published index %s: %w", c.publishedURL, err)
+	}
+	pubVersion, err := notOlder(raw, published)
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(out, b, 0o644)
+	if err := writeJSON(out, entries); err != nil {
+		return err
+	}
+	if err := writeJSON(c.publishedOut, publishedEntries); err != nil {
+		return err
+	}
+	if c.publishedVersionOut != "" {
+		return os.WriteFile(c.publishedVersionOut, []byte(fmt.Sprintf("%d\n", pubVersion)), 0o644)
+	}
+	return nil
+}
+
+func writeJSON(path string, v any) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, b, 0o644)
+}
+
+func fetch(client *http.Client, url string) ([]byte, error) {
+	resp, err := client.Get(url)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("HTTP %d", resp.StatusCode)
+	}
+	b, err := io.ReadAll(io.LimitReader(resp.Body, maxIndexBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(b) > maxIndexBytes {
+		return nil, fmt.Errorf("larger than %d bytes", maxIndexBytes)
+	}
+	return b, nil
+}
+
+// notOlder refuses a local signed index older than the published one, or at
+// the same index.version with a different payload (a replayed or forked
+// envelope). Both are already root-verified. It returns the published version.
+func notOlder(local, published []byte) (int64, error) {
+	lv, lp, err := versionAndPayload(local)
+	if err != nil {
+		return 0, fmt.Errorf("index/index.json: %w", err)
+	}
+	pv, pp, err := versionAndPayload(published)
+	if err != nil {
+		return 0, fmt.Errorf("published index: %w", err)
+	}
+	if lv < pv {
+		return 0, fmt.Errorf("index/index.json is signed index.version %d, older than the published %d: "+
+			"an older signed envelope was put back, refusing to use it as the base", lv, pv)
+	}
+	if lv == pv && !bytes.Equal(lp, pp) {
+		return 0, fmt.Errorf("index/index.json and the published index are both index.version %d but their payloads differ", lv)
+	}
+	return pv, nil
+}
+
+func versionAndPayload(raw []byte) (int64, []byte, error) {
+	var env struct {
+		Payload json.RawMessage `json:"payload"`
+	}
+	if err := json.Unmarshal(raw, &env); err != nil {
+		return 0, nil, err
+	}
+	var p struct {
+		Index struct {
+			Version *int64 `json:"version"`
+		} `json:"index"`
+	}
+	if err := json.Unmarshal(env.Payload, &p); err != nil {
+		return 0, nil, err
+	}
+	if p.Index.Version == nil {
+		return 0, nil, errors.New("payload has no index.version")
+	}
+	canonical, err := index.Canonicalize(env.Payload)
+	if err != nil {
+		return 0, nil, err
+	}
+	return *p.Index.Version, canonical, nil
 }
 
 // signedEntries verifies raw against the root key in keyPEM and returns the

@@ -32,22 +32,31 @@ Tier findings, waived by the `registry/allow-tier-change` label
   (#81, #84, #85, #88). Adding a tier is allowed.
 
 Editing `yanked.reason`/`yankedAt` is allowed; so are adding a yank, a
-deprecation, a revocation and new versions. With a label the waived findings
-are printed as warnings. When the base cannot be read the check fails: it
+deprecation, a revocation and new versions. A label waives only the items the
+pull request body names, one line each: `allow-unyank: <name> <version>`
+(`allow-unyank: <name> *` for a removed entry file or revocation) and
+`allow-tier-change: <name>`. Waived findings are printed as warnings. When the base cannot be read the check fails: it
 cannot tell whether the change is safe, so it does not guess.
 
 Usage:
   check_append_only.py <base-git-revision>
-      Pull requests (index-schema.yml): the base is the PR's base branch and the
-      labels arrive as INDEX_ALLOW_UNYANK / INDEX_ALLOW_TIER_CHANGE.
-  check_append_only.py --base-json <file> --waivers-from-prs
-      Before signing (index-sign.yml): <file> is written by cmd/index-verify,
-      which verifies index/index.json's root signature with index.Verify and the
-      pinned root key and emits the signed payload's entries. The base is what
-      clients trust, so no commit metadata can choose it. Labels are not read
+      Pull requests (index-schema.yml): the base is the PR's base branch, the
+      labels arrive as INDEX_ALLOW_UNYANK / INDEX_ALLOW_TIER_CHANGE and the body
+      as INDEX_PR_BODY.
+  check_append_only.py --base-json <file> [--base-json <file>...]
+                       [--published-version N] --waivers-from-prs
+      Before signing (index-sign.yml): each <file> is written by
+      cmd/index-verify, which verifies a root signature with index.Verify and
+      the pinned root key and emits the signed payload's entries: one for
+      index/index.json and one for the published index, which index-verify
+      requires to be no newer than the local one (so a pushed-back older
+      envelope cannot become the base). The change must be append-only against
+      every base. --published-version N lists in the summary every change to
+      the checker (index/ci, cmd/index-verify, index-sign.yml) since the commit
+      that signed version N, and fails when no such commit exists. Labels are not read
       from the environment: a waivable finding passes only when the commit that
       introduced it (found in git history) belongs to a merged pull request
-      carrying the matching label (GitHub commits/{sha}/pulls API, token in
+      carrying the matching label and body line (commits/{sha}/pulls API, token in
       GH_TOKEN, repository in GITHUB_REPOSITORY). Any lookup failure, or a
       commit with no such pull request (a direct push), fails the check.
 
@@ -57,6 +66,7 @@ Findings are also written to $GITHUB_STEP_SUMMARY when it is set.
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import urllib.request
@@ -66,6 +76,68 @@ UNYANK_LABEL = "registry/allow-unyank"
 TIER_LABEL = "registry/allow-tier-change"
 
 FATAL, UNYANK, TIER = "fatal", "unyank", "tier"
+DIRECTIVE = {UNYANK: "allow-unyank", TIER: "allow-tier-change"}
+DIRECTIVE_RE = re.compile(r"^[ \t]*(allow-unyank|allow-tier-change):[ \t]*(\S+)(?:[ \t]+(\S+))?[ \t]*$", re.MULTILINE)
+# Files whose change can weaken this check itself; any change since the
+# published index is listed for the signing approver.
+CHECKER_PATHS = ("index/ci/", "cmd/index-verify/", ".github/workflows/index-sign.yml")
+
+
+def scope_directive(kind, key):
+    """The PR-body line that waives this finding, e.g. "allow-unyank: kafka v0.14.1".
+
+    A label alone waives nothing: the pull request must also name what it
+    waives, one line per version (`*` for a removed entry file or
+    revocation, which has no version), so a labeled PR cannot carry other
+    un-yanks along with the one it was reviewed for.
+    """
+    name = pathlib.PurePosixPath(key[0]).stem
+    if kind == TIER:
+        return f"{DIRECTIVE[TIER]}: {name}"
+    target = key[1] if len(key) == 3 else "*"
+    return f"{DIRECTIVE[UNYANK]}: {name} {target}"
+
+
+def scoped(kind, key, body):
+    """True when body has the directive line for this finding."""
+    want = scope_directive(kind, key).split(":", 1)
+    wname, *wrest = want[1].split()
+    for m in DIRECTIVE_RE.finditer(body or ""):
+        if m.group(1) == want[0] and m.group(2) == wname and (m.group(3) or None) == (wrest[0] if wrest else None):
+            return True
+    return False
+
+
+def checker_changes(root, published_version):
+    """Lines describing changes to CHECKER_PATHS since the commit that signed published_version.
+
+    Raises LookupError when no commit's index/index.json carries that version.
+    """
+    signed = None
+    for sha in git(root, "log", "--format=%H", "HEAD", "--", "index/index.json").split():
+        try:
+            v = json.loads(git(root, "show", f"{sha}:index/index.json"))["payload"]["index"]["version"]
+        except (subprocess.CalledProcessError, json.JSONDecodeError, KeyError, TypeError):
+            continue
+        if v == published_version:
+            signed = sha
+            break
+    if signed is None:
+        raise LookupError(f"no commit in history has index/index.json at the published index.version {published_version}")
+    stat = git(root, "diff", "--stat", f"{signed}..HEAD", "--", *CHECKER_PATHS).rstrip()
+    if not stat:
+        return [f"Checker unchanged since {signed[:12]} (published index.version {published_version})."]
+    log = git(root, "log", "--format=- %h %an: %s", f"{signed}..HEAD", "--", *CHECKER_PATHS).rstrip()
+    return [
+        f"**The checker changed since {signed[:12]} (published index.version {published_version}).** "
+        "Read these before approving; a weakened checker passes anything:",
+        "",
+        "```",
+        stat,
+        "```",
+        "",
+        log,
+    ]
 
 
 def versions_of(entry):
@@ -183,8 +255,9 @@ def github_pulls(repo, sha, token):
         return json.load(resp)
 
 
-def pr_waiver(root, base, key, label, lookup):
-    """(True, why) when the finding came in through a merged PR carrying label, else (False, why)."""
+def pr_waiver(root, base, kind, key, label, lookup):
+    """(True, why) when the finding came in through a merged PR carrying label and
+    naming the finding in its body, else (False, why)."""
     try:
         sha = introducing_commit(root, base, key)
     except (subprocess.CalledProcessError, json.JSONDecodeError) as err:
@@ -198,11 +271,15 @@ def pr_waiver(root, base, key, label, lookup):
     merged = [p for p in pulls if isinstance(p, dict) and p.get("merged_at")]
     if not merged:
         return False, f"{sha[:12]} did not come from a merged pull request"
-    for p in merged:
-        if label in [l.get("name") for l in p.get("labels") or [] if isinstance(l, dict)]:
-            return True, f"introduced by {sha[:12]} in #{p.get('number')}, which carries {label}"
+    line = scope_directive(kind, key)
+    labeled = [p for p in merged if label in [l.get("name") for l in p.get("labels") or [] if isinstance(l, dict)]]
     numbers = ", ".join(f"#{p.get('number')}" for p in merged)
-    return False, f"introduced by {sha[:12]} in {numbers}, which does not carry {label}"
+    if not labeled:
+        return False, f"introduced by {sha[:12]} in {numbers}, which does not carry {label}"
+    for p in labeled:
+        if scoped(kind, key, p.get("body")):
+            return True, f"introduced by {sha[:12]} in #{p.get('number')}, which carries {label} and the line `{line}`"
+    return False, f"introduced by {sha[:12]} in {numbers}, which carries {label} but not the line `{line}`"
 
 
 def load_base(root, rev):
@@ -235,77 +312,133 @@ def summary(lines):
         f.write("## Published versions are append-only\n\n" + "\n".join(lines) + "\n")
 
 
+def parse_args(args):
+    """{"rev": str|None, "base_json": [paths], "from_prs": bool, "published_version": int|None} or None."""
+    out = {"rev": None, "base_json": [], "from_prs": False, "published_version": None}
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a == "--waivers-from-prs":
+            out["from_prs"] = True
+        elif a in ("--base-json", "--published-version"):
+            if i + 1 >= len(args) or not args[i + 1]:
+                return None
+            if a == "--base-json":
+                out["base_json"].append(args[i + 1])
+            else:
+                try:
+                    out["published_version"] = int(args[i + 1])
+                except ValueError:
+                    return None
+            i += 1
+        elif a and not a.startswith("-") and out["rev"] is None:
+            out["rev"] = a
+        else:
+            return None
+        i += 1
+    if bool(out["rev"]) == bool(out["base_json"]):
+        return None
+    return out
+
+
 def main(argv, lookup=None, root=None):
-    args = argv[1:]
-    from_prs = "--waivers-from-prs" in args
-    args = [a for a in args if a != "--waivers-from-prs"]
+    opts = parse_args(argv[1:])
     root = root or pathlib.Path(__file__).resolve().parents[2]
-    if len(args) == 2 and args[0] == "--base-json" and args[1]:
-        label_base = f"the signed payload ({args[1]})"
+    if opts is None:
+        print(
+            "::error::usage: check_append_only.py <base-git-revision> | "
+            "--base-json <file> [--base-json <file>...] [--published-version N] [--waivers-from-prs]"
+        )
+        return 2
+    bases = []  # (label, entries)
+    if opts["base_json"]:
+        for path in opts["base_json"]:
+            try:
+                b = json.loads(pathlib.Path(path).read_text())
+                if not isinstance(b, dict) or not b:
+                    raise ValueError("not a non-empty JSON object")
+            except (OSError, ValueError) as err:
+                print(f"::error::cannot read the signed base {path}: {err}")
+                return 2
+            bases.append((f"signed payload {path}", b))
+    else:
         try:
-            base = json.loads(pathlib.Path(args[1]).read_text())
-            if not isinstance(base, dict):
-                raise ValueError("not a JSON object")
-            head = load_head(root)
-        except (OSError, ValueError) as err:
-            print(f"::error::cannot read the signed base {args[1]}: {err}")
-            return 2
-    elif len(args) == 1 and args[0] and not args[0].startswith("-"):
-        label_base = args[0]
-        try:
-            base = load_base(root, args[0])
-            head = load_head(root)
+            b = load_base(root, opts["rev"])
         except (subprocess.CalledProcessError, json.JSONDecodeError, OSError) as err:
             detail = getattr(err, "stderr", "") or err
-            print(f"::error::cannot compare entry files with base {args[0]}: {str(detail).strip()}")
+            print(f"::error::cannot compare entry files with base {opts['rev']}: {str(detail).strip()}")
             return 2
-    else:
-        print("::error::usage: check_append_only.py <base-git-revision> | --base-json <file> [--waivers-from-prs]")
-        return 2
-    if not base:
-        print(f"::error::base {label_base} has no entry files under index/connectors or index/processors")
+        if not b:
+            print(f"::error::base {opts['rev']} has no entry files under index/connectors or index/processors")
+            return 2
+        bases.append((opts["rev"], b))
+    try:
+        head = load_head(root)
+    except (json.JSONDecodeError, OSError) as err:
+        print(f"::error::cannot read the entry files: {err}")
         return 2
 
+    report = []
+    if opts["published_version"] is not None:
+        try:
+            report += checker_changes(root, opts["published_version"]) + [""]
+        except (LookupError, subprocess.CalledProcessError) as err:
+            print(f"::error::cannot list checker changes since the published index: {err}")
+            summary([f"**Cannot list checker changes since the published index:** {err}"])
+            return 2
+
+    # A change must be append-only against every base. Findings are merged by
+    # key; each keeps the base it was found against, for attribution.
+    findings, seen = [], set()
+    for _, b in bases:
+        for kind, key, msg in compare_keyed(b, head):
+            if (kind, key) not in seen:
+                seen.add((kind, key))
+                findings.append((kind, key, msg, b))
+    label_base = " and ".join(l for l, _ in bases)
+
     label = {UNYANK: UNYANK_LABEL, TIER: TIER_LABEL}
-    findings = compare_keyed(base, head)
-    failing, report = [], []
-    if from_prs:
+    failing = []
+    if opts["from_prs"]:
         if lookup is None:
             repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GH_TOKEN")
             lookup = (lambda sha: github_pulls(repo, sha, token)) if repo and token else None
-        for kind, key, msg in findings:
+        for kind, key, msg, b in findings:
             if kind == FATAL:
                 failing.append(msg)
                 continue
             if lookup is None:
                 ok, why = False, "GITHUB_REPOSITORY/GH_TOKEN not set, so no pull request can be checked"
             else:
-                ok, why = pr_waiver(root, base, key, label[kind], lookup)
+                ok, why = pr_waiver(root, b, kind, key, label[kind], lookup)
             if ok:
                 print(f"::warning::{msg} (waived: {why})")
                 report.append(f"- waived: {msg} ({why})")
             else:
                 failing.append(f"{msg} (not waived: {why})")
     else:
-        waived = {
+        labeled = {
             UNYANK: os.environ.get("INDEX_ALLOW_UNYANK") == "true",
             TIER: os.environ.get("INDEX_ALLOW_TIER_CHANGE") == "true",
-            FATAL: False,
         }
-        for kind, _, msg in findings:
-            if waived[kind]:
-                print(f"::warning::{msg} (allowed by the {label[kind]} label)")
-                report.append(f"- waived by {label[kind]}: {msg}")
-            else:
+        body = os.environ.get("INDEX_PR_BODY", "")
+        for kind, key, msg, _ in findings:
+            if kind == FATAL or not labeled[kind]:
                 failing.append(msg)
+            elif not scoped(kind, key, body):
+                failing.append(f"{msg} (the {label[kind]} label is set, but the pull request body lacks the line `{scope_directive(kind, key)}`)")
+            else:
+                print(f"::warning::{msg} (allowed by the {label[kind]} label and `{scope_directive(kind, key)}`)")
+                report.append(f"- waived by {label[kind]}: {msg}")
     for msg in failing:
         print(f"::error::{msg}")
         report.append(f"- **failing**: {msg}")
     if failing:
-        kinds = {k for k, _, m in findings if k in label}
+        lines = sorted({scope_directive(k, key) for k, key, _, _ in findings if k in label})
         hint = (
-            f" If intended, a maintainer adds the {' / '.join(sorted(label[k] for k in kinds))} label to the pull request that makes the change and states why."
-            if kinds
+            " If intended, a maintainer adds the matching label to the pull request that makes the change, "
+            "states why, and adds one body line per waived item: " + "; ".join(lines)
+            if lines
             else ""
         )
         print(f"{len(failing)} finding(s) against base {label_base}.{hint}", file=sys.stderr)
@@ -313,7 +446,7 @@ def main(argv, lookup=None, root=None):
         return 1
     ok = f"no published version removed, duplicated or weakened and no tier changed (base {label_base})"
     print(ok)
-    summary([ok] + ([""] + report if report else []))
+    summary([ok, ""] + report)
     return 0
 
 

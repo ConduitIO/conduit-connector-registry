@@ -22,7 +22,10 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"encoding/pem"
+	"net/http"
+	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -118,5 +121,84 @@ func TestPinnedRootSignsTheLiveIndex(t *testing.T) {
 	}
 	if _, err := signedEntries(raw, pinnedRoot); err != nil {
 		t.Fatalf("index/index.json does not verify with the pinned root key: %v", err)
+	}
+}
+
+func serve(t *testing.T, status int, body []byte) string {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(status)
+		_, _ = w.Write(body)
+	}))
+	t.Cleanup(srv.Close)
+	return srv.URL
+}
+
+func runWith(t *testing.T, in, url string) error {
+	t.Helper()
+	dir := t.TempDir()
+	return run(config{
+		in: in, out: filepath.Join(dir, "signed.json"), publishedURL: url,
+		publishedOut: filepath.Join(dir, "published.json"), httpClient: http.DefaultClient,
+	})
+}
+
+// TestRun_RefusesReplayedOlderEnvelope is the #130 review's replay: main's
+// signed index (version 25, kafka v0.14.1-v0.18.0 yanked) is published, and
+// index/index.json is put back to 51ed9b7's validly signed version 23 from
+// before the yanks. Both verify with the pinned key; the older one must not
+// become the base.
+func TestRun_RefusesReplayedOlderEnvelope(t *testing.T) {
+	v25, err := os.ReadFile("testdata/index-v25-be25789.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = runWith(t, "testdata/index-v23-51ed9b7.json", serve(t, 200, v25))
+	if err == nil || !strings.Contains(err.Error(), "older than the published 25") {
+		t.Fatalf("expected the replayed v23 envelope to be refused, got %v", err)
+	}
+}
+
+func TestRun_AcceptsCurrentOrNewer(t *testing.T) {
+	v23, _ := os.ReadFile("testdata/index-v23-51ed9b7.json")
+	v25, _ := os.ReadFile("testdata/index-v25-be25789.json")
+	if err := runWith(t, "testdata/index-v25-be25789.json", serve(t, 200, v25)); err != nil {
+		t.Fatalf("same envelope: %v", err)
+	}
+	// Signed but not yet deployed: local is ahead of the CDN.
+	if err := runWith(t, "testdata/index-v25-be25789.json", serve(t, 200, v23)); err != nil {
+		t.Fatalf("local newer than published: %v", err)
+	}
+}
+
+func TestRun_FailsClosedOnPublishedProblems(t *testing.T) {
+	v25, _ := os.ReadFile("testdata/index-v25-be25789.json")
+	tampered := bytes.Replace(v25, []byte(`"deprecated": true`), []byte(`"deprecated": false`), 1)
+	if bytes.Equal(tampered, v25) {
+		t.Fatal("fixture edit did not apply")
+	}
+	for name, url := range map[string]string{
+		"http 500":    serve(t, 500, v25),
+		"unreachable": "http://127.0.0.1:1/index.json",
+		"not signed":  serve(t, 200, []byte(`{"payload":{},"signatures":[]}`)),
+		"tampered":    serve(t, 200, tampered),
+	} {
+		t.Run(name, func(t *testing.T) {
+			if err := runWith(t, "testdata/index-v25-be25789.json", url); err == nil {
+				t.Fatal("expected a failure")
+			}
+		})
+	}
+}
+
+func TestNotOlder_SameVersionDifferentPayload(t *testing.T) {
+	priv, _ := keyPair(t)
+	a := envelope(t, priv, "root", payload)
+	b := envelope(t, priv, "root", strings.Replace(payload, `"tier":"certified"`, `"tier":"community"`, 1))
+	if _, err := notOlder(a, b); err == nil || !strings.Contains(err.Error(), "payloads differ") {
+		t.Fatalf("expected a refusal, got %v", err)
+	}
+	if _, err := notOlder(a, a); err != nil {
+		t.Fatalf("identical envelopes: %v", err)
 	}
 }

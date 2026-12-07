@@ -20,7 +20,7 @@ name: index-schema
 # removal and an intended tier change.
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened, labeled, unlabeled, edited]
   push:
     branches: [main]
 
@@ -62,6 +62,9 @@ jobs:
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           INDEX_ALLOW_UNYANK: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'registry/allow-unyank') }}
           INDEX_ALLOW_TIER_CHANGE: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'registry/allow-tier-change') }}
+          # A label waives only the items the body names, one per line:
+          # `allow-unyank: kafka v0.14.1`, `allow-tier-change: elasticsearch`.
+          INDEX_PR_BODY: ${{ github.event.pull_request.body }}
         run: python index/ci/check_append_only.py "$BASE_SHA"
 
       # Network check: reads specification.name from connector.yaml (or the
