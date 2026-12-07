@@ -29,8 +29,11 @@
 // (-published-url, https://registry.conduitdata.io/index.json, the high-water
 // mark clients have seen), verifies it with the same key, refuses when the
 // local signed index.version is lower, or equal with a different payload, and
-// writes the published entries to -published-out as a second base. A failed
-// fetch or verification fails the run: a human decides, not a fallback.
+// writes the published entries to -published-out as a second base. The fetch
+// is hardened (https only, redirects only to the same host, HTTP 200,
+// application/json, bounded size and time, complete and parseable); any
+// failure of it or of the verification fails the run and writes nothing: a
+// human decides, not a fallback to "no published index".
 //
 // root.pub.pem is a byte-identical copy of
 // ConduitIO/conduit cmd/conduit/root/connectors/trustanchors/root.pub.pem,
@@ -49,7 +52,9 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"mime"
 	"net/http"
+	"net/url"
 	"os"
 	"time"
 
@@ -59,8 +64,15 @@ import (
 //go:embed root.pub.pem
 var pinnedRoot []byte
 
-// maxIndexBytes bounds the published index download (it is ~300 KB today).
-const maxIndexBytes = 32 << 20
+const (
+	// maxIndexBytes bounds the published index download (it is ~300 KB today).
+	maxIndexBytes = 8 << 20
+	maxRedirects  = 3
+)
+
+// fetchTimeout bounds the whole fetch: connect, TLS, headers and body. A var
+// so a test can shorten it.
+var fetchTimeout = 30 * time.Second
 
 type config struct {
 	in, out, rootPEMPath       string
@@ -78,7 +90,7 @@ func main() {
 	flag.StringVar(&c.publishedOut, "published-out", "", "file to write the published index's signed entries to (required)")
 	flag.StringVar(&c.publishedIndexOut, "published-index-out", "", "optional file to write the verified published index envelope to")
 	flag.Parse()
-	c.httpClient = &http.Client{Timeout: 60 * time.Second}
+	c.httpClient = &http.Client{}
 	if err := run(c); err != nil {
 		fmt.Fprintln(os.Stderr, "::error::index-verify: "+err.Error())
 		os.Exit(1)
@@ -138,8 +150,52 @@ func writeJSON(path string, v any) error {
 	return os.WriteFile(path, b, 0o644)
 }
 
-func fetch(client *http.Client, url string) ([]byte, error) {
-	resp, err := client.Get(url)
+// fetch downloads the published index. It fails closed on every error: the
+// caller treats any error as a refusal, never as "no published index".
+//
+//   - the URL must be https, and so must every redirect target;
+//   - a redirect may only stay on the host of the original URL (the expected
+//     host), at most maxRedirects times;
+//   - only HTTP 200 counts (no 206, 204, 3xx left unfollowed, 304);
+//   - the media type must be application/json;
+//   - the body is at most maxIndexBytes, must match Content-Length when the
+//     server sent one (a truncated transfer is a refusal), and must be exactly
+//     one JSON document;
+//   - the whole request, headers and body, is bounded by fetchTimeout.
+//
+// client supplies the transport (tests pass one that trusts a test CA); its
+// CheckRedirect and Timeout are replaced by the rules above.
+func fetch(client *http.Client, rawURL string) ([]byte, error) {
+	u, err := url.Parse(rawURL)
+	if err != nil {
+		return nil, fmt.Errorf("invalid URL: %w", err)
+	}
+	if u.Scheme != "https" || u.Hostname() == "" {
+		return nil, fmt.Errorf("%q is not an https URL", rawURL)
+	}
+	host := u.Host
+	c := *client
+	c.Timeout = fetchTimeout
+	c.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		if len(via) > maxRedirects {
+			return fmt.Errorf("more than %d redirects", maxRedirects)
+		}
+		if req.URL.Scheme != "https" {
+			return fmt.Errorf("redirect to non-https %s", req.URL.Redacted())
+		}
+		if req.URL.Host != host {
+			return fmt.Errorf("redirect to %s, not the expected host %s", req.URL.Host, host)
+		}
+		return nil
+	}
+	req, err := http.NewRequest(http.MethodGet, rawURL, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Accept", "application/json")
+	// A stale CDN copy can only lower the high-water mark; ask for a fresh one.
+	req.Header.Set("Cache-Control", "no-cache")
+	resp, err := c.Do(req)
 	if err != nil {
 		return nil, err
 	}
@@ -147,12 +203,38 @@ func fetch(client *http.Client, url string) ([]byte, error) {
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("HTTP %d", resp.StatusCode)
 	}
+	if resp.Request == nil || resp.Request.URL.Scheme != "https" || resp.Request.URL.Host != host {
+		return nil, errors.New("response did not come from the expected https host")
+	}
+	mt, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+	if err != nil || mt != "application/json" {
+		return nil, fmt.Errorf("Content-Type %q is not application/json", resp.Header.Get("Content-Type"))
+	}
+	if resp.ContentLength > maxIndexBytes {
+		return nil, fmt.Errorf("Content-Length %d is larger than %d bytes", resp.ContentLength, maxIndexBytes)
+	}
 	b, err := io.ReadAll(io.LimitReader(resp.Body, maxIndexBytes+1))
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("reading the body: %w", err)
 	}
 	if len(b) > maxIndexBytes {
 		return nil, fmt.Errorf("larger than %d bytes", maxIndexBytes)
+	}
+	if resp.ContentLength >= 0 && int64(len(b)) != resp.ContentLength {
+		return nil, fmt.Errorf("truncated: read %d bytes of Content-Length %d", len(b), resp.ContentLength)
+	}
+	if len(b) == 0 {
+		return nil, errors.New("empty body")
+	}
+	// One JSON document, nothing after it. index.Verify parses it again; this
+	// turns a cut-off or padded body into a fetch error with a clear cause.
+	dec := json.NewDecoder(bytes.NewReader(b))
+	var doc json.RawMessage
+	if err := dec.Decode(&doc); err != nil {
+		return nil, fmt.Errorf("body is not valid JSON (truncated?): %w", err)
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		return nil, errors.New("body has data after the JSON document")
 	}
 	return b, nil
 }
