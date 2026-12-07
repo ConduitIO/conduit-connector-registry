@@ -17,8 +17,8 @@ Checked:
      newer tooling than this repo ships, and consumers refuse it.
   3. payload.index.version is an integer and payload.index.timestamp a non-empty
      string.
-  4. signatures[] is non-empty and contains a root-role entry with non-empty
-     keyId/algorithm/signature — a freshness-only envelope is the exact shape
+  4. signatures[] is non-empty and contains a root-role entry with a non-empty
+     keyId and signature and an algorithm the schema lists — a freshness-only envelope is the exact shape
      that broke the published index on 2026-08-21 (see index-sign.yml's header).
   5. Every payload.connectors[]/processors[] entry has a matching source file
      under index/connectors/ or index/processors/, so the committed index.json
@@ -28,6 +28,9 @@ Checked:
 import json
 import os
 import sys
+
+# index-schema.json $defs/signature.algorithm.
+VALID_ALGORITHMS = {"ed25519", "ecdsa-p256-sha256"}
 
 
 def fail(message: str) -> None:
@@ -65,10 +68,21 @@ def main() -> None:
     roots = [s for s in signatures if isinstance(s, dict) and s.get("role") == "root"]
     if not roots:
         fail("signatures[] has no root-role entry (a freshness-only envelope is not publishable)")
-    for sig in roots:
-        for key in ("keyId", "algorithm", "signature"):
-            if not isinstance(sig.get(key), str) or not sig[key]:
-                fail(f"root signature entry has no non-empty {key!r}")
+    # The same four conditions index-staleness-alarm.yml applies to the served
+    # document: role root, non-empty keyId, a schema-listed algorithm, non-empty
+    # signature. Keep the two in step; a divergence is silent. At least one root
+    # entry must pass all four.
+    def valid_root(sig: dict) -> bool:
+        return (
+            isinstance(sig.get("keyId"), str) and bool(sig["keyId"])
+            and sig.get("algorithm") in VALID_ALGORITHMS
+            and isinstance(sig.get("signature"), str) and bool(sig["signature"])
+        )
+    if not any(valid_root(sig) for sig in roots):
+        fail(
+            "no root-role signature entry has a non-empty keyId, an algorithm in "
+            f"{sorted(VALID_ALGORITHMS)} and a non-empty signature"
+        )
 
     for list_key, source_dir in (("connectors", "index/connectors"), ("processors", "index/processors")):
         entries = payload.get(list_key) or []

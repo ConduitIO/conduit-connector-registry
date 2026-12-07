@@ -20,10 +20,11 @@ name: Deploy
 #   (a) push to main touching index/** — an index-content merge;
 #   (b) .github/workflows/deploy.yml itself (so this workflow's first merge
 #       publishes immediately);
-#   (c) workflow_dispatch — index-sign.yml dispatches this after every re-sign
-#       (GITHUB_TOKEN pushes do not fire workflows, so the ceremony dispatches
-#       explicitly; its "Commit + push" step is the primary trigger in
-#       practice). Manual dispatch is also available.
+#   (c) workflow_dispatch — index-sign.yml dispatches this after every
+#       re-sign. Its push uses the registry-sign-deploy deploy key, which DOES
+#       fire (a); the dispatch is the documented backstop (see index-sign.yml's
+#       header) and the pages-deploy concurrency group serializes the two.
+#       Manual dispatch is also available.
 #
 # There is deliberately NO schedule: the old daily cron existed to refresh
 # Scarf stats in the web build, which no longer exists here. The daily rebuild
@@ -36,10 +37,10 @@ on:
       - '.github/workflows/deploy.yml'
   workflow_dispatch: {}
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# Least privilege: nothing at the workflow level; each job asks for what it
+# uses. Only `deploy` can write to Pages (pages: write + id-token: write for
+# the OIDC deployment token); notify-ui uses its own PAT, not GITHUB_TOKEN.
+permissions: {}
 
 concurrency:
   group: pages-deploy
@@ -48,8 +49,12 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # Structural gate before anything is uploaded — see
       # .github/scripts/index-gate.py for what it asserts and why it is
@@ -86,6 +91,7 @@ jobs:
   preflight:
     needs: publish
     runs-on: ubuntu-latest
+    permissions: {}
     steps:
       - name: Canonical host must resolve and serve the index before we deploy
         run: |
@@ -102,6 +108,9 @@ jobs:
   deploy:
     needs: preflight
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -113,8 +122,12 @@ jobs:
   smoke:
     needs: deploy
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # Byte-compare the LIVE canonical URL against exactly what this run
       # published — catches a broken deploy or a stale CDN cache (the same
@@ -154,6 +167,7 @@ jobs:
   notify-ui:
     needs: [deploy, smoke]
     runs-on: ubuntu-latest
+    permissions: {}
     # Job-level env so the step's `if:` can read it (step-level env is not
     # available to the step's own condition).
     env:
@@ -170,11 +184,15 @@ jobs:
       # Contents: Read and write, or a classic PAT with the `repo` scope.
       # Manual fallback, documented in the S6 PR body:
       # gh workflow run deploy.yml --repo ConduitIO/conduit-registry-ui
+      # gh refuses to run in Actions without GH_TOKEN, even when an
+      # Authorization header is passed with -H (checked with gh 2.64: it exits
+      # before sending the request), so the PAT goes in GH_TOKEN.
       - name: Notify conduit-registry-ui of a fresh index
         if: env.DISPATCH_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.REGISTRY_UI_DISPATCH_TOKEN }}
         run: |
           gh api -X POST repos/ConduitIO/conduit-registry-ui/dispatches \
-            -H "Authorization: Bearer $DISPATCH_TOKEN" \
             -f event_type=registry-index-updated
           echo "dispatched repository_dispatch(registry-index-updated) to conduit-registry-ui"
 
