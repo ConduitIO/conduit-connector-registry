@@ -305,7 +305,11 @@ def signing_commit(root, published_index):
     published_version, published_payload = payload_of(published_index)
     if published_payload is None:
         raise LookupError("the published index has no payload.index.version")
-    for sha in git(root, "log", "--reverse", "--format=%H", "HEAD", "--", "index/index.json").split():
+    # --topo-order: parents are listed before their children whatever the commit
+    # dates say. Dates are chosen by a commit's author, so with the default
+    # order a forged commit carrying the same payload could be made to look
+    # like the oldest one and move the point the checker changes are measured from.
+    for sha in git(root, "log", "--reverse", "--topo-order", "--format=%H", "HEAD", "--", "index/index.json").split():
         try:
             _, payload = payload_of(git(root, "show", f"{sha}:index/index.json"))
         except subprocess.CalledProcessError:

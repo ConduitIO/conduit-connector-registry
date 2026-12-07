@@ -35,7 +35,10 @@ processors (`ai.chunk` and `ai.embed`).
    `cmd/index-verify`, `go.mod` and `go.sum` with the copy from the commit that signed the published
    index (the tree the last approved signing ran; before the first signing after the audit existed,
    from the pinned `TRUSTED_BOOTSTRAP` commit) and runs it against the head's entry files, so a
-   change to the checker is judged by the checker as it was before the change. Each changed checker
+   change to the checker is judged by the checker as it was before the change. Python runs with `-I`
+   (no checkout or script directory on `sys.path`), the overlay deletes a head `go.work`, `go.work.sum` and
+   `vendor/` and the job builds with `GOWORK=off GOFLAGS=-mod=readonly`, and the signing commit is
+   chosen in topological order and must be an ancestor of `origin/main`. Each changed checker
    file (`index/ci`, `cmd/index-verify`, `index-sign.yml`, `index-schema.yml`, `go.mod`, `go.sum`)
    is a finding that needs the `registry/allow-checker-change` label and an
    `allow-checker-change: <path>` body line on the merged PR of every commit that touched it, and
