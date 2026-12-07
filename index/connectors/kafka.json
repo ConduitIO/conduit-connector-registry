@@ -285,7 +285,11 @@
     "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.14.1/multiple.intoto.jsonl",
     "predicateType": "https://slsa.dev/provenance/v1"
    },
-   "deprecated": false
+   "deprecated": true,
+   "yanked": {
+    "reason": "SEV-0 data loss: with mirror: true, a destination batch whose record i fails to prepare acks records 0..i-1 without writing them to Kafka (https://github.com/ConduitIO/conduit-connector-kafka/issues/357). Affects v0.14.0-v0.18.0. Fixed in v0.18.1 by conduit-connector-kafka#356; upgrade to v0.20.0.",
+    "yankedAt": "2026-12-06T00:00:00Z"
+   }
   },
   {
    "version": "v0.14.2",
@@ -342,7 +346,11 @@
     "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.14.2/multiple.intoto.jsonl",
     "predicateType": "https://slsa.dev/provenance/v1"
    },
-   "deprecated": false
+   "deprecated": true,
+   "yanked": {
+    "reason": "SEV-0 data loss: with mirror: true, a destination batch whose record i fails to prepare acks records 0..i-1 without writing them to Kafka (https://github.com/ConduitIO/conduit-connector-kafka/issues/357). Affects v0.14.0-v0.18.0. Fixed in v0.18.1 by conduit-connector-kafka#356; upgrade to v0.20.0.",
+    "yankedAt": "2026-12-06T00:00:00Z"
+   }
   },
   {
    "version": "v0.15.0",
@@ -399,7 +407,11 @@
     "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.15.0/multiple.intoto.jsonl",
     "predicateType": "https://slsa.dev/provenance/v1"
    },
-   "deprecated": false
+   "deprecated": true,
+   "yanked": {
+    "reason": "SEV-0 data loss: with mirror: true, a destination batch whose record i fails to prepare acks records 0..i-1 without writing them to Kafka (https://github.com/ConduitIO/conduit-connector-kafka/issues/357). Affects v0.14.0-v0.18.0. Fixed in v0.18.1 by conduit-connector-kafka#356; upgrade to v0.20.0.",
+    "yankedAt": "2026-12-06T00:00:00Z"
+   }
   },
   {
    "version": "v0.16.0",
@@ -456,7 +468,11 @@
     "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.16.0/multiple.intoto.jsonl",
     "predicateType": "https://slsa.dev/provenance/v1"
    },
-   "deprecated": false
+   "deprecated": true,
+   "yanked": {
+    "reason": "SEV-0 data loss: with mirror: true, a destination batch whose record i fails to prepare acks records 0..i-1 without writing them to Kafka (https://github.com/ConduitIO/conduit-connector-kafka/issues/357). Affects v0.14.0-v0.18.0. Fixed in v0.18.1 by conduit-connector-kafka#356; upgrade to v0.20.0.",
+    "yankedAt": "2026-12-06T00:00:00Z"
+   }
   },
   {
    "version": "v0.17.0",
@@ -513,7 +529,11 @@
     "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.17.0/multiple.intoto.jsonl",
     "predicateType": "https://slsa.dev/provenance/v1"
    },
-   "deprecated": false
+   "deprecated": true,
+   "yanked": {
+    "reason": "SEV-0 data loss: with mirror: true, a destination batch whose record i fails to prepare acks records 0..i-1 without writing them to Kafka (https://github.com/ConduitIO/conduit-connector-kafka/issues/357). Affects v0.14.0-v0.18.0. Fixed in v0.18.1 by conduit-connector-kafka#356; upgrade to v0.20.0.",
+    "yankedAt": "2026-12-06T00:00:00Z"
+   }
   },
   {
    "version": "v0.18.0",
@@ -570,7 +590,11 @@
     "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.18.0/multiple.intoto.jsonl",
     "predicateType": "https://slsa.dev/provenance/v1"
    },
-   "deprecated": false
+   "deprecated": true,
+   "yanked": {
+    "reason": "SEV-0 data loss: with mirror: true, a destination batch whose record i fails to prepare acks records 0..i-1 without writing them to Kafka (https://github.com/ConduitIO/conduit-connector-kafka/issues/357). Affects v0.14.0-v0.18.0. Fixed in v0.18.1 by conduit-connector-kafka#356; upgrade to v0.20.0.",
+    "yankedAt": "2026-12-06T00:00:00Z"
+   }
   },
   {
    "version": "v0.18.1",
