@@ -178,12 +178,19 @@ jobs:
   # trusted commit is picked in topological order (commit dates are the
   # author's to set) and must be an ancestor of origin/main, or the job fails.
   # TRUSTED_BOOTSTRAP is the merged #130 checker, the first one with the audit;
-  # it is not used once a signing commit carries a newer checker. The
+  # it is not used once a signing commit carries a newer checker. The `sign`
+  # job, which holds the root key, takes cmd/index-sign, index/ci
+  # (validate_entries.py) and go.mod/go.sum from that same commit; see its
+  # first step. The
   # remaining root of trust is this workflow file at the dispatch SHA, which
   # the approver reads (it is in CHECKER_PATHS, so it is listed). There are no
   # dispatch inputs that waive anything.
   append-only:
     runs-on: ubuntu-latest
+    outputs:
+      # The commit the checker, index-verify, index-sign and the validator are
+      # taken from. `sign` reuses this choice instead of making its own.
+      trusted: ${{ steps.trusted.outputs.trusted }}
     env:
       # Build only the trusted copy of cmd/index-verify: no go.work (GOWORK=off,
       # and the overlay step deletes a head go.work, go.work.sum and vendor/),
@@ -216,6 +223,7 @@ jobs:
       # (TrustedCheckerTest) exactly as written here; keep the heredoc
       # delimiters (<<'PY' ... PY).
       - name: Run the checker from the last signed commit, not from this one
+        id: trusted
         env:
           TRUSTED_BOOTSTRAP: 43dd5eee67e1efa83e6c9e621bf2b8d7185d31fb
           # The trusted commit must be on this ref, so a commit that only
@@ -314,12 +322,58 @@ jobs:
     needs: append-only
     runs-on: ubuntu-latest
     environment: registry-signing
+    env:
+      # Build only the trusted copy of cmd/index-sign, as in append-only: no
+      # go.work, no vendor directory, no toolchain download.
+      GOWORK: "off"
+      GOFLAGS: "-mod=readonly"
+      GOTOOLCHAIN: "local"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # No token is left in .git/config. The push authenticates with the
           # deploy key in the push step only.
           persist-credentials: false
+          # The trusted commit is an ancestor of origin/main, not necessarily
+          # a recent one.
+          fetch-depth: 0
+
+      # TRUST: this job holds the root key, so it must not run the head's
+      # signer or validator. index/ci (validate_entries.py, requirements.txt),
+      # cmd/index-sign, go.mod and go.sum are replaced with the copy from the
+      # commit append-only chose (the one that signed the published index, or
+      # TRUSTED_BOOTSTRAP), and a head go.work, go.work.sum and vendor/ are
+      # deleted. Nothing from the head runs before this step: the checkout
+      # above is the only step ahead of it, and every python below is `-I`.
+      # The worktree is restored from the commit (`git restore --worktree`),
+      # never `git checkout <commit> -- paths`, which would also stage the
+      # overlay and let the commit step below publish it to main. A change to
+      # any of these files is a finding of append-only (CHECKER_PATHS) that
+      # needs registry/allow-checker-change, and takes effect for signing only
+      # once a signing commit carries it. Run by TrustedSignOverlayTest exactly
+      # as written here.
+      - name: Take the signer and validator from the trusted commit, not from this one
+        env:
+          TRUSTED: ${{ needs.append-only.outputs.trusted }}
+          TRUSTED_MAIN: origin/main
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::trusted signer: $1"; exit 1; }
+          case "$TRUSTED" in
+            ""|*[!0-9a-f]*) fail "append-only gave no trusted commit (got '${TRUSTED}')" ;;
+          esac
+          [ "${#TRUSTED}" -eq 40 ] || fail "'${TRUSTED}' is not a full commit hash"
+          git cat-file -e "$TRUSTED^{commit}" || fail "$TRUSTED is not a commit in this checkout"
+          git merge-base --is-ancestor "$TRUSTED" "$TRUSTED_MAIN" \
+            || fail "${TRUSTED:0:12} is not an ancestor of $TRUSTED_MAIN; refusing to trust a commit that is not on it"
+          for p in index/ci/validate_entries.py index/ci/requirements.txt cmd/index-sign/main.go go.mod go.sum; do
+            git cat-file -e "$TRUSTED:$p" || fail "${TRUSTED:0:12} has no $p"
+          done
+          rm -rf index/ci cmd/index-sign go.work go.work.sum vendor
+          git restore --source="$TRUSTED" --worktree -- index/ci cmd/index-sign go.mod go.sum
+          echo "validator, index-sign, go.mod and go.sum taken from ${TRUSTED:0:12}"
+          echo "## Trusted signer" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+          echo "validator, index-sign, go.mod and go.sum taken from ${TRUSTED:0:12}" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 
       # Validate the entry files before the root key touches them. A pull
       # request runs the same check (index-schema.yml), but an entry pushed
@@ -395,7 +449,9 @@ jobs:
           git config user.name "conduit-registry-signer[bot]"
           git config user.email "registry-signer@conduitdata.io"
           git add index/index.json
-          git commit -m "chore(index): root-sign index/index.json"
+          # Only the signed index, whatever else the worktree holds (the
+          # trusted overlay is not staged, but this does not rely on it).
+          git commit -m "chore(index): root-sign index/index.json" -- index/index.json
           echo "committed=true" >> "$GITHUB_OUTPUT"
 
       - name: Push the signed index to main
