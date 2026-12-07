@@ -26,8 +26,10 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/conduitio/conduit/pkg/registry/index"
 )
@@ -124,23 +126,40 @@ func TestPinnedRootSignsTheLiveIndex(t *testing.T) {
 	}
 }
 
-func serve(t *testing.T, status int, body []byte) string {
+// serve starts a TLS server answering every request with status and body and
+// returns its URL and a client that trusts its certificate.
+func serve(t *testing.T, status int, body []byte) (string, *http.Client) {
 	t.Helper()
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return serveFunc(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(status)
 		_, _ = w.Write(body)
-	}))
-	t.Cleanup(srv.Close)
-	return srv.URL
+	})
 }
 
-func runWith(t *testing.T, in, url string) error {
+func serveFunc(t *testing.T, h http.HandlerFunc) (string, *http.Client) {
+	t.Helper()
+	srv := httptest.NewTLSServer(h)
+	t.Cleanup(srv.Close)
+	return srv.URL, srv.Client()
+}
+
+func runWith(t *testing.T, in, url string, client *http.Client) error {
 	t.Helper()
 	dir := t.TempDir()
-	return run(config{
+	err := run(config{
 		in: in, out: filepath.Join(dir, "signed.json"), publishedURL: url,
-		publishedOut: filepath.Join(dir, "published.json"), httpClient: http.DefaultClient,
+		publishedOut: filepath.Join(dir, "published.json"), httpClient: client,
 	})
+	if err != nil {
+		// Fail closed: a refused run leaves nothing a later step could use as a base.
+		for _, f := range []string{"signed.json", "published.json"} {
+			if _, statErr := os.Stat(filepath.Join(dir, f)); statErr == nil {
+				t.Fatalf("run failed (%v) but wrote %s", err, f)
+			}
+		}
+	}
+	return err
 }
 
 // TestRun_RefusesReplayedOlderEnvelope is the #130 review's replay: main's
@@ -153,7 +172,8 @@ func TestRun_RefusesReplayedOlderEnvelope(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	err = runWith(t, "testdata/index-v23-51ed9b7.json", serve(t, 200, v25))
+	u, c := serve(t, 200, v25)
+	err = runWith(t, "testdata/index-v23-51ed9b7.json", u, c)
 	if err == nil || !strings.Contains(err.Error(), "older than the published 25") {
 		t.Fatalf("expected the replayed v23 envelope to be refused, got %v", err)
 	}
@@ -162,11 +182,13 @@ func TestRun_RefusesReplayedOlderEnvelope(t *testing.T) {
 func TestRun_AcceptsCurrentOrNewer(t *testing.T) {
 	v23, _ := os.ReadFile("testdata/index-v23-51ed9b7.json")
 	v25, _ := os.ReadFile("testdata/index-v25-be25789.json")
-	if err := runWith(t, "testdata/index-v25-be25789.json", serve(t, 200, v25)); err != nil {
+	u, c := serve(t, 200, v25)
+	if err := runWith(t, "testdata/index-v25-be25789.json", u, c); err != nil {
 		t.Fatalf("same envelope: %v", err)
 	}
 	// Signed but not yet deployed: local is ahead of the CDN.
-	if err := runWith(t, "testdata/index-v25-be25789.json", serve(t, 200, v23)); err != nil {
+	u, c = serve(t, 200, v23)
+	if err := runWith(t, "testdata/index-v25-be25789.json", u, c); err != nil {
 		t.Fatalf("local newer than published: %v", err)
 	}
 }
@@ -177,14 +199,297 @@ func TestRun_FailsClosedOnPublishedProblems(t *testing.T) {
 	if bytes.Equal(tampered, v25) {
 		t.Fatal("fixture edit did not apply")
 	}
-	for name, url := range map[string]string{
-		"http 500":    serve(t, 500, v25),
-		"unreachable": "http://127.0.0.1:1/index.json",
-		"not signed":  serve(t, 200, []byte(`{"payload":{},"signatures":[]}`)),
-		"tampered":    serve(t, 200, tampered),
+	type tc struct {
+		url    string
+		client *http.Client
+	}
+	cases := map[string]tc{}
+	add := func(name string, status int, body []byte) {
+		u, c := serve(t, status, body)
+		cases[name] = tc{u, c}
+	}
+	add("http 500", 500, v25)
+	add("not signed", 200, []byte(`{"payload":{},"signatures":[]}`))
+	add("tampered", 200, tampered)
+	cases["unreachable"] = tc{"https://127.0.0.1:1/index.json", http.DefaultClient}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			if err := runWith(t, "testdata/index-v25-be25789.json", c.url, c.client); err == nil {
+				t.Fatal("expected a failure")
+			}
+		})
+	}
+}
+
+// --- fetch hardening ---------------------------------------------------------
+
+const okBody = `{"payload":{},"signatures":[]}`
+
+func jsonHandler(body string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(body))
+	}
+}
+
+func TestFetch_AcceptsAnOrdinaryResponse(t *testing.T) {
+	var gotCache, gotAccept string
+	u, c := serveFunc(t, func(w http.ResponseWriter, r *http.Request) {
+		gotCache, gotAccept = r.Header.Get("Cache-Control"), r.Header.Get("Accept")
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		_, _ = w.Write([]byte(okBody))
+	})
+	b, err := fetch(c, u+"/index.json")
+	if err != nil || string(b) != okBody {
+		t.Fatalf("got %q, %v", b, err)
+	}
+	if gotCache != "no-cache" || gotAccept != "application/json" {
+		t.Fatalf("headers: Cache-Control %q Accept %q", gotCache, gotAccept)
+	}
+}
+
+func TestFetch_RefusesNonHTTPSURL(t *testing.T) {
+	srv := httptest.NewServer(jsonHandler(okBody)) // plain http
+	t.Cleanup(srv.Close)
+	for _, u := range []string{srv.URL + "/index.json", "ftp://example.com/index.json", "file:///etc/passwd", "//example.com/x", "index.json", ""} {
+		if _, err := fetch(srv.Client(), u); err == nil {
+			t.Fatalf("%q must be refused", u)
+		}
+	}
+}
+
+func TestFetch_RefusesUntrustedCertificate(t *testing.T) {
+	u, _ := serveFunc(t, jsonHandler(okBody))
+	// The default client does not trust the test server's CA: TLS must fail,
+	// never fall back to plain http or skip verification.
+	if _, err := fetch(&http.Client{}, u+"/index.json"); err == nil {
+		t.Fatal("an unverifiable certificate must be refused")
+	}
+}
+
+func TestFetch_Redirects(t *testing.T) {
+	other, _ := serveFunc(t, jsonHandler(okBody))
+	plain := httptest.NewServer(jsonHandler(okBody))
+	t.Cleanup(plain.Close)
+
+	t.Run("same host is followed", func(t *testing.T) {
+		mux := http.NewServeMux()
+		mux.HandleFunc("/index.json", func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, "/v2/index.json", http.StatusMovedPermanently)
+		})
+		mux.HandleFunc("/v2/index.json", jsonHandler(okBody))
+		u, c := serveFunc(t, mux.ServeHTTP)
+		if _, err := fetch(c, u+"/index.json"); err != nil {
+			t.Fatal(err)
+		}
+	})
+	t.Run("another host is refused", func(t *testing.T) {
+		u, c := serveFunc(t, func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, "https://evil.example.com/index.json", http.StatusFound)
+		})
+		_, err := fetch(c, u+"/index.json")
+		if err == nil || !strings.Contains(err.Error(), "expected host") {
+			t.Fatalf("expected a host refusal, got %v", err)
+		}
+	})
+	t.Run("other port is another origin", func(t *testing.T) {
+		u, c := serveFunc(t, func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, other+"/index.json", http.StatusFound)
+		})
+		if _, err := fetch(c, u+"/index.json"); err == nil {
+			t.Fatal("a different port is a different origin")
+		}
+	})
+	t.Run("downgrade to http is refused", func(t *testing.T) {
+		u, c := serveFunc(t, func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, plain.URL+"/index.json", http.StatusFound)
+		})
+		_, err := fetch(c, u+"/index.json")
+		if err == nil || !strings.Contains(err.Error(), "non-https") {
+			t.Fatalf("expected a non-https refusal, got %v", err)
+		}
+	})
+	t.Run("a redirect chain is bounded", func(t *testing.T) {
+		u, c := serveFunc(t, func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, r.URL.Path+"x", http.StatusFound)
+		})
+		_, err := fetch(c, u+"/a")
+		if err == nil || !strings.Contains(err.Error(), "redirects") {
+			t.Fatalf("expected a redirect limit, got %v", err)
+		}
+	})
+}
+
+func TestFetch_RefusesAnythingButHTTP200(t *testing.T) {
+	for _, status := range []int{201, 202, 204, 206, 304, 400, 403, 404, 429, 500, 503} {
+		u, c := serveFunc(t, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(status)
+			if status != 204 && status != 304 {
+				_, _ = w.Write([]byte(okBody))
+			}
+		})
+		if _, err := fetch(c, u); err == nil {
+			t.Fatalf("HTTP %d must be refused", status)
+		}
+	}
+}
+
+func TestFetch_RefusesContentTypeSurprises(t *testing.T) {
+	for name, ct := range map[string]string{
+		"html":         "text/html; charset=utf-8",
+		"plain":        "text/plain",
+		"octet-stream": "application/octet-stream",
+		"json-ld":      "application/ld+json",
+		"missing":      "",
+		"garbage":      "application/json; charset",
+		"multipart":    "multipart/form-data; boundary=x",
 	} {
 		t.Run(name, func(t *testing.T) {
-			if err := runWith(t, "testdata/index-v25-be25789.json", url); err == nil {
+			u, c := serveFunc(t, func(w http.ResponseWriter, r *http.Request) {
+				w.Header()["Content-Type"] = nil // stop Go sniffing one in
+				if ct != "" {
+					w.Header().Set("Content-Type", ct)
+				}
+				_, _ = w.Write([]byte(okBody))
+			})
+			if _, err := fetch(c, u); err == nil {
+				t.Fatalf("Content-Type %q must be refused", ct)
+			}
+		})
+	}
+}
+
+func TestFetch_BoundsTheSize(t *testing.T) {
+	t.Run("declared too large", func(t *testing.T) {
+		u, c := serveFunc(t, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Content-Length", strconv.Itoa(maxIndexBytes+1))
+			w.WriteHeader(200)
+		})
+		if _, err := fetch(c, u); err == nil || !strings.Contains(err.Error(), "larger than") {
+			t.Fatalf("got %v", err)
+		}
+	})
+	t.Run("chunked, no declared length, too large", func(t *testing.T) {
+		u, c := serveFunc(t, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			chunk := bytes.Repeat([]byte(" "), 1<<20)
+			for i := 0; i < maxIndexBytes/len(chunk)+2; i++ {
+				if _, err := w.Write(chunk); err != nil {
+					return
+				}
+			}
+		})
+		if _, err := fetch(c, u); err == nil || !strings.Contains(err.Error(), "larger than") {
+			t.Fatalf("got %v", err)
+		}
+	})
+}
+
+func TestFetch_RefusesTruncatedAndUnparseableBodies(t *testing.T) {
+	t.Run("connection cut before Content-Length", func(t *testing.T) {
+		u, c := serveFunc(t, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Content-Length", strconv.Itoa(len(okBody)+100))
+			_, _ = w.Write([]byte(okBody))
+			// Returning with fewer bytes than declared makes the server drop the connection.
+		})
+		if _, err := fetch(c, u); err == nil {
+			t.Fatal("a truncated transfer must be refused")
+		}
+	})
+	t.Run("chunked body cut mid-stream", func(t *testing.T) {
+		u, c := serveFunc(t, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"payload":{},"sig`))
+			w.(http.Flusher).Flush()
+			panic(http.ErrAbortHandler) // abort the chunked stream without a terminating chunk
+		})
+		if _, err := fetch(c, u); err == nil {
+			t.Fatal("a cut chunked body must be refused")
+		}
+	})
+	for name, body := range map[string]string{
+		"empty":            "",
+		"cut-off JSON":     `{"payload":{},"signatures":[`,
+		"not JSON":         "<html>captive portal</html>",
+		"trailing data":    okBody + `{"payload":{}}`,
+		"trailing garbage": okBody + "garbage",
+		"whitespace only":  "  \n",
+	} {
+		t.Run(name, func(t *testing.T) {
+			u, c := serveFunc(t, jsonHandler(body))
+			if _, err := fetch(c, u); err == nil {
+				t.Fatalf("body %q must be refused", body)
+			}
+		})
+	}
+}
+
+func TestFetch_BoundsTheTime(t *testing.T) {
+	old := fetchTimeout
+	fetchTimeout = 300 * time.Millisecond
+	t.Cleanup(func() { fetchTimeout = old })
+	release := make(chan struct{})
+	t.Cleanup(func() { close(release) })
+
+	t.Run("no response headers", func(t *testing.T) {
+		u, c := serveFunc(t, func(w http.ResponseWriter, r *http.Request) {
+			select {
+			case <-release:
+			case <-r.Context().Done():
+			}
+		})
+		start := time.Now()
+		if _, err := fetch(c, u); err == nil || time.Since(start) > 5*time.Second {
+			t.Fatalf("got %v after %v", err, time.Since(start))
+		}
+	})
+	t.Run("body that drips forever", func(t *testing.T) {
+		u, c := serveFunc(t, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(" "))
+			w.(http.Flusher).Flush()
+			for {
+				select {
+				case <-release:
+					return
+				case <-r.Context().Done():
+					return
+				case <-time.After(50 * time.Millisecond):
+					if _, err := w.Write([]byte(" ")); err != nil {
+						return
+					}
+					w.(http.Flusher).Flush()
+				}
+			}
+		})
+		start := time.Now()
+		if _, err := fetch(c, u); err == nil || time.Since(start) > 5*time.Second {
+			t.Fatalf("got %v after %v", err, time.Since(start))
+		}
+	})
+}
+
+// A failed fetch must fail the whole run; there is no "no published index, so
+// anything goes" path.
+func TestRun_NoFallbackWhenTheFetchFails(t *testing.T) {
+	v25, _ := os.ReadFile("testdata/index-v25-be25789.json")
+	plain := httptest.NewServer(jsonHandler(string(v25)))
+	t.Cleanup(plain.Close)
+	other, _ := serve(t, 200, v25)
+	redirect, rc := serveFunc(t, func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, other, http.StatusFound) })
+	for name, c := range map[string]struct {
+		url    string
+		client *http.Client
+	}{
+		"plain http": {plain.URL, plain.Client()},
+		"empty url":  {"", http.DefaultClient},
+		"cross-host": {redirect, rc},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if err := runWith(t, "testdata/index-v25-be25789.json", c.url, c.client); err == nil {
 				t.Fatal("expected a failure")
 			}
 		})
