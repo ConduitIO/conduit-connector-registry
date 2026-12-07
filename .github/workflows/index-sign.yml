@@ -139,7 +139,67 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Runs BEFORE the gated job and without the registry-signing Environment, so
+  # its findings are in this run's summary when the reviewer is asked to
+  # approve `sign`. There are two bases, both verified by cmd/index-verify with
+  # index.Verify and the pinned root key, so no commit author, subject or clone
+  # depth can choose them:
+  #   - the payload index/index.json's root signature covers, and
+  #   - the published index (registry.conduitdata.io), the newest one clients
+  #     have seen. index-verify refuses a local index.version lower than the
+  #     published one (an older signed envelope pushed back), and fails when
+  #     the fetch or verification fails.
+  # A change must be append-only against both. A finding is waived only when
+  # the commit that introduced it belongs to a merged pull request carrying
+  # the matching label (registry/allow-unyank, registry/allow-tier-change) AND
+  # a body line naming it (`allow-unyank: kafka v0.14.1`,
+  # `allow-tier-change: elasticsearch`); a direct push, the deploy key or an
+  # admin bypass cannot waive one, and a lookup failure fails the job. The
+  # summary also lists any change to the checker itself (index/ci,
+  # cmd/index-verify, this workflow, go.mod, go.sum) since the oldest commit
+  # carrying the published payload. The checker reports on itself, so a
+  # deliberate edit of check_append_only.py can hide from that listing: the
+  # approver also reads the dispatch SHA's diff since the signing commit. There are no
+  # dispatch inputs that waive anything.
+  append-only:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read   # commits/{sha}/pulls, to find a waiver's PR and labels
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          # A waiver walks each entry file's history to the commit that
+          # introduced the finding.
+          fetch-depth: 0
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: 'go.mod'
+
+      - name: Verify the local and published root signatures and extract the signed entries
+        run: |
+          go run ./cmd/index-verify -in index/index.json -out "$RUNNER_TEMP/signed-base.json" \
+            -published-out "$RUNNER_TEMP/published-base.json" \
+            -published-index-out "$RUNNER_TEMP/published-index.json"
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: Published versions are append-only and yanks stay (since the last signing)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python index/ci/check_append_only.py \
+            --base-json "$RUNNER_TEMP/signed-base.json" \
+            --base-json "$RUNNER_TEMP/published-base.json" \
+            --published-index "$RUNNER_TEMP/published-index.json" \
+            --waivers-from-prs
+
   sign:
+    needs: append-only
     runs-on: ubuntu-latest
     environment: registry-signing
     steps:
