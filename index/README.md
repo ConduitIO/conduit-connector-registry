@@ -13,8 +13,12 @@ processors (`ai.chunk` and `ai.embed`).
 1. A connector release runs `ConduitIO/connector-publish-action`, whose register step opens a pull
    request here that adds the release's version object to `connectors/<name>.json`. Several of
    those may be reconciled into one pull request; the version objects are copied verbatim.
-2. `index-schema.yml` runs `ci/validate_entries.py` and `ci/check_spec_names.py` on the pull
-   request. A maintainer checks every pinned artifact and sigstore bundle against the GitHub
+2. `index-schema.yml` runs `ci/validate_entries.py`, `ci/check_append_only.py` and
+   `ci/check_spec_names.py` on the pull request. `check_append_only.py` fails when the change
+   removes a published version or entry file, or removes a version's `yanked`, a
+   `deprecated: true` or an entry's `revocation`, compared with the base branch. An intended
+   un-yank or removal needs the `registry/allow-unyank` label and a reason in the pull request.
+   A maintainer checks every pinned artifact and sigstore bundle against the GitHub
    release before merging.
 3. After merge, a maintainer dispatches `index-sign` (`.github/workflows/index-sign.yml`). It is
    gated on the `registry-signing` Environment's required reviewer, re-runs the entry validation,
@@ -51,6 +55,8 @@ index/
   processors/           # per-processor source files index-sign assembles into index.json (processors[])
   ci/                    # validate_entries.py: schema, trust and spec-name checks of the entry files,
                          # run by index-schema.yml and before signing in index-sign.yml;
+                         # check_append_only.py: no removed version, no weakened yank (PRs and
+                         # pushes to main, against the base revision);
                          # spec-names.json; test_validate_entries.py. Artifact re-verification is
                          # still TODO (PR-2)
 ```

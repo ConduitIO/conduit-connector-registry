@@ -11,8 +11,15 @@ name: index-schema
 # so it can be a required status check. A path-filtered workflow never reports
 # on unrelated pull requests, and a required check that never reports blocks
 # every merge. The job takes well under a minute.
+#
+# check_append_only.py compares the entry files with the base: a pull request's
+# base branch tip (the checkout is the merge commit, so the diff is the pull
+# request's net effect), or the previous tip of main on a push. Adding or
+# removing a label re-runs the job, because the `registry/allow-unyank` label is
+# the opt-in for an intended un-yank or removal.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
 
@@ -24,6 +31,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The append-only check reads the base revision's entry files.
+          fetch-depth: 0
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
@@ -40,6 +50,16 @@ jobs:
 
       - name: Validate
         run: python index/ci/validate_entries.py
+
+      # Fails when the change removes a published version or entry file, or
+      # removes `yanked`, a `deprecated: true` or a `revocation` (registry #129
+      # un-yanked six SEV-0 kafka versions and every other check was green).
+      # Fails closed when the base cannot be read.
+      - name: Published versions are append-only and yanks stay
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          INDEX_ALLOW_UNYANK: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'registry/allow-unyank') }}
+        run: python index/ci/check_append_only.py "$BASE_SHA"
 
       # Network check: reads specification.name from connector.yaml (or the
       # recorded Go spec source) at every listed release tag and compares it
