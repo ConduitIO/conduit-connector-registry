@@ -172,6 +172,35 @@ class CompareTest(unittest.TestCase):
                 self.assertFalse(cao.scoped(cao.UNYANK, key, body))
         self.assertTrue(cao.scoped(cao.UNYANK, key, "<!-- note -->\nallow-unyank: kafka v0.14.1\n"))
 
+    def test_hidden_directives_edge_cases(self):
+        key = ("connectors/kafka.json", "v0.14.1", "yanked")
+        line = "allow-unyank: kafka v0.14.1"
+        hidden = {
+            "unclosed comment": f"Why.\n<!-- note\n{line}\n",
+            "comment closed with --!>": f"<!-- x\n{line}\n--!>\n",
+            "4-backtick fence with a 3-backtick line inside": f"````\n```\n{line}\n````\n",
+            "4-tilde fence": f"~~~~\n{line}\n~~~~\n",
+            "unclosed backtick fence": f"```\n{line}\n",
+            "unclosed tilde fence": f"~~~\n{line}\n",
+            "fence closed by the other character": f"```\n~~~\n{line}\n",
+            "shorter closer does not close": f"`````\n````\n{line}\n",
+            "closer indented 4 spaces does not close": f"```\n    ```\n{line}\n",
+            "CRLF unclosed comment": f"<!--\r\n{line}\r\n",
+        }
+        for name, body in hidden.items():
+            with self.subTest(name):
+                self.assertFalse(cao.scoped(cao.UNYANK, key, body), body)
+        visible = {
+            "after a closed comment": f"<!-- a -->\n{line}\n",
+            "after a --!> comment": f"<!-- a --!>\n{line}\n",
+            "after a 4-backtick fence closed by 5": f"````\nx\n`````\n{line}\n",
+            "after a tilde fence": f"~~~\nx\n~~~\n{line}\n",
+            "after a fence closed with indent 3": f"```\nx\n   ```\n{line}\n",
+        }
+        for name, body in visible.items():
+            with self.subTest(name):
+                self.assertTrue(cao.scoped(cao.UNYANK, key, body), body)
+
     def test_processor_and_connector_directives_do_not_collide(self):
         proc = ("processors/kafka.json", "v1", "yanked")
         conn = ("connectors/kafka.json", "v1", "yanked")

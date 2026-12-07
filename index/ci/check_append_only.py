@@ -87,7 +87,37 @@ DIRECTIVE_RE = re.compile(r"^[ \t]*(allow-unyank|allow-tier-change):[ \t]*(\S+)(
 # go.mod/go.sum: a `replace` of github.com/conduitio/conduit swaps out
 # index.Verify without touching any other listed path.
 CHECKER_PATHS = ("index/ci/", "cmd/index-verify/", ".github/workflows/index-sign.yml", "go.mod", "go.sum")
-HIDDEN_RE = re.compile(r"<!--.*?-->|^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.DOTALL | re.MULTILINE)
+# An HTML comment closes at the first `-->` or `--!>`; unclosed, it hides the
+# rest of the body on GitHub, so it runs to the end here too.
+COMMENT_RE = re.compile(r"<!--.*?(?:--!?>|\Z)", re.DOTALL)
+FENCE_OPEN_RE = re.compile(r"^[ \t]*(`{3,}|~{3,})")
+FENCE_CLOSE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*$")
+
+
+def visible_text(body):
+    """The part of a pull request body GitHub renders as ordinary text.
+
+    Line endings are normalized, HTML comments and fenced code blocks are
+    removed. A fence closes only with a line of the same character at least as
+    long as its opener, indented at most three spaces; an unclosed fence or
+    comment runs to the end. Erring here only drops visible lines, which
+    refuses a waiver (fails closed); it must never keep a hidden one.
+    """
+    text = (body or "").replace("\r\n", "\n").replace("\r", "\n")
+    text = COMMENT_RE.sub("", text)
+    out, fence = [], None
+    for line in text.split("\n"):
+        if fence is None:
+            m = FENCE_OPEN_RE.match(line)
+            if m:
+                fence = m.group(1)
+                continue
+            out.append(line)
+        else:
+            m = FENCE_CLOSE_RE.match(line)
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence):
+                fence = None
+    return "\n".join(out)
 
 
 def scope_directive(kind, key):
@@ -117,9 +147,7 @@ def scoped(kind, key, body):
     """
     want = scope_directive(kind, key).split(":", 1)
     wname, *wrest = want[1].split()
-    text = (body or "").replace("\r\n", "\n").replace("\r", "\n")
-    text = HIDDEN_RE.sub("", text)
-    for m in DIRECTIVE_RE.finditer(text):
+    for m in DIRECTIVE_RE.finditer(visible_text(body)):
         if m.group(1) == want[0] and m.group(2) == wname and (m.group(3) or None) == (wrest[0] if wrest else None):
             return True
     return False
