@@ -1,0 +1,224 @@
+[
+ {
+  "name": "plain line",
+  "body": "Why.\nallow-unyank: kafka v0.14.1\nmore\n",
+  "visible": true,
+  "html": "<p dir=\"auto\">Why.<br>\nallow-unyank: kafka v0.14.1<br>\nmore</p>"
+ },
+ {
+  "name": "CRLF with several directives",
+  "body": "Why.\r\nallow-unyank: kafka v0.14.1\r\nallow-unyank: kafka v0.15.0\r\nallow-tier-change: kafka\r\nmore\r\n",
+  "visible": true,
+  "html": "<p dir=\"auto\">Why.<br>\nallow-unyank: kafka v0.14.1<br>\nallow-unyank: kafka v0.15.0<br>\nallow-tier-change: kafka<br>\nmore</p>"
+ },
+ {
+  "name": "CR only",
+  "body": "Why.\rallow-unyank: kafka v0.14.1\rmore\r",
+  "visible": true,
+  "html": "<p dir=\"auto\">Why.<br>\nallow-unyank: kafka v0.14.1<br>\nmore</p>"
+ },
+ {
+  "name": "bullet item",
+  "body": "- allow-unyank: kafka v0.14.1\n",
+  "visible": true,
+  "html": "<ul dir=\"auto\">\n<li>allow-unyank: kafka v0.14.1</li>\n</ul>"
+ },
+ {
+  "name": "after a closed comment",
+  "body": "<!-- a -->\nallow-unyank: kafka v0.14.1\n",
+  "visible": true,
+  "html": "\n<p dir=\"auto\">allow-unyank: kafka v0.14.1</p>"
+ },
+ {
+  "name": "after a --!> comment",
+  "body": "<!-- a --!>\nallow-unyank: kafka v0.14.1\n",
+  "visible": true,
+  "html": "\nallow-unyank: kafka v0.14.1"
+ },
+ {
+  "name": "after an empty <!--> comment",
+  "body": "<!-->\nallow-unyank: kafka v0.14.1\n",
+  "visible": true,
+  "html": "\n<p dir=\"auto\">allow-unyank: kafka v0.14.1</p>"
+ },
+ {
+  "name": "after an empty <!---> comment",
+  "body": "<!--->\nallow-unyank: kafka v0.14.1\n",
+  "visible": true,
+  "html": "\n<p dir=\"auto\">allow-unyank: kafka v0.14.1</p>"
+ },
+ {
+  "name": "after a 4-backtick fence closed by 5",
+  "body": "````\nx\n`````\nallow-unyank: kafka v0.14.1\n",
+  "visible": true,
+  "html": "<pre class=\"notranslate\"><code class=\"notranslate\">x\n</code></pre>\n<p dir=\"auto\">allow-unyank: kafka v0.14.1</p>"
+ },
+ {
+  "name": "after a tilde fence",
+  "body": "~~~\nx\n~~~\nallow-unyank: kafka v0.14.1\n",
+  "visible": true,
+  "html": "<pre class=\"notranslate\"><code class=\"notranslate\">x\n</code></pre>\n<p dir=\"auto\">allow-unyank: kafka v0.14.1</p>"
+ },
+ {
+  "name": "after a fence closed with indent 3",
+  "body": "```\nx\n   ```\nallow-unyank: kafka v0.14.1\n",
+  "visible": true,
+  "html": "<pre class=\"notranslate\"><code class=\"notranslate\">x\n</code></pre>\n<p dir=\"auto\">allow-unyank: kafka v0.14.1</p>"
+ },
+ {
+  "name": "after a fence containing <!--",
+  "body": "```\n<!--\n```\n\nallow-unyank: kafka v0.14.1\n",
+  "visible": true,
+  "html": "<pre class=\"notranslate\"><code class=\"notranslate\">&lt;!--\n</code></pre>\n<p dir=\"auto\">allow-unyank: kafka v0.14.1</p>"
+ },
+ {
+  "name": "after a fence inside a comment",
+  "body": "<!--\n```\n-->\nallow-unyank: kafka v0.14.1\n",
+  "visible": true,
+  "html": "\n<p dir=\"auto\">allow-unyank: kafka v0.14.1</p>"
+ },
+ {
+  "name": "tab-indented backticks are not a fence",
+  "body": "Why.\n\t```\n\nallow-unyank: kafka v0.14.1\n",
+  "visible": true,
+  "html": "<p dir=\"auto\">Why.<br>\n```</p>\n<p dir=\"auto\">allow-unyank: kafka v0.14.1</p>"
+ },
+ {
+  "name": "backtick in the info string is not a fence",
+  "body": "``` a`b\nallow-unyank: kafka v0.14.1\n",
+  "visible": true,
+  "html": "<p dir=\"auto\">``` a`b<br>\nallow-unyank: kafka v0.14.1</p>"
+ },
+ {
+  "name": "inside details",
+  "body": "<details><summary>s</summary>\n\nallow-unyank: kafka v0.14.1\n\n</details>\n",
+  "visible": true,
+  "html": "<details><summary>s</summary>\n<p dir=\"auto\">allow-unyank: kafka v0.14.1</p>\n</details>"
+ },
+ {
+  "name": "unclosed comment",
+  "body": "Why.\n<!-- note\nallow-unyank: kafka v0.14.1\n",
+  "visible": false,
+  "html": "<p dir=\"auto\">Why.</p>\n"
+ },
+ {
+  "name": "CRLF unclosed comment",
+  "body": "<!--\r\nallow-unyank: kafka v0.14.1\r\n",
+  "visible": false,
+  "html": ""
+ },
+ {
+  "name": "comment closed with --!>",
+  "body": "<!-- x\nallow-unyank: kafka v0.14.1\n--!>\n",
+  "visible": false,
+  "html": ""
+ },
+ {
+  "name": "multi-line comment",
+  "body": "<!--\nallow-unyank: kafka v0.14.1\n-->\n",
+  "visible": false,
+  "html": ""
+ },
+ {
+  "name": "4-backtick fence with a 3-backtick line inside",
+  "body": "````\n```\nallow-unyank: kafka v0.14.1\n````\n",
+  "visible": false,
+  "html": "<pre class=\"notranslate\"><code class=\"notranslate\">```\nallow-unyank: kafka v0.14.1\n</code></pre>"
+ },
+ {
+  "name": "4-tilde fence",
+  "body": "~~~~\nallow-unyank: kafka v0.14.1\n~~~~\n",
+  "visible": false,
+  "html": "<pre class=\"notranslate\"><code class=\"notranslate\">allow-unyank: kafka v0.14.1\n</code></pre>"
+ },
+ {
+  "name": "unclosed backtick fence",
+  "body": "```\nallow-unyank: kafka v0.14.1\n",
+  "visible": false,
+  "html": "<pre class=\"notranslate\"><code class=\"notranslate\">allow-unyank: kafka v0.14.1\n</code></pre>"
+ },
+ {
+  "name": "unclosed tilde fence",
+  "body": "~~~\nallow-unyank: kafka v0.14.1\n",
+  "visible": false,
+  "html": "<pre class=\"notranslate\"><code class=\"notranslate\">allow-unyank: kafka v0.14.1\n</code></pre>"
+ },
+ {
+  "name": "fence closed by the other character",
+  "body": "```\n~~~\nallow-unyank: kafka v0.14.1\n",
+  "visible": false,
+  "html": "<pre class=\"notranslate\"><code class=\"notranslate\">~~~\nallow-unyank: kafka v0.14.1\n</code></pre>"
+ },
+ {
+  "name": "shorter closer does not close",
+  "body": "`````\n````\nallow-unyank: kafka v0.14.1\n",
+  "visible": false,
+  "html": "<pre class=\"notranslate\"><code class=\"notranslate\">````\nallow-unyank: kafka v0.14.1\n</code></pre>"
+ },
+ {
+  "name": "closer indented 4 spaces does not close",
+  "body": "```\n    ```\nallow-unyank: kafka v0.14.1\n",
+  "visible": false,
+  "html": "<pre class=\"notranslate\"><code class=\"notranslate\">    ```\nallow-unyank: kafka v0.14.1\n</code></pre>"
+ },
+ {
+  "name": "tilde fence with an info string",
+  "body": "~~~ text\nallow-unyank: kafka v0.14.1\n~~~\n",
+  "visible": false,
+  "html": "<pre lang=\"text\" class=\"notranslate\"><code class=\"notranslate\">allow-unyank: kafka v0.14.1\n</code></pre>"
+ },
+ {
+  "name": "fence in a list item",
+  "body": "- item\n\n  ```\n  allow-unyank: kafka v0.14.1\n  ```\n",
+  "visible": false,
+  "html": "<ul dir=\"auto\">\n<li>\n<p dir=\"auto\">item</p>\n<pre class=\"notranslate\"><code class=\"notranslate\">allow-unyank: kafka v0.14.1\n</code></pre>\n</li>\n</ul>"
+ },
+ {
+  "name": "processing instruction",
+  "body": "<?\nallow-unyank: kafka v0.14.1\n?>\n",
+  "visible": false,
+  "html": ""
+ },
+ {
+  "name": "unclosed processing instruction",
+  "body": "Why.\n\n<?php x\nallow-unyank: kafka v0.14.1\n",
+  "visible": false,
+  "html": "<p dir=\"auto\">Why.</p>\n"
+ },
+ {
+  "name": "declaration",
+  "body": "<!X\nallow-unyank: kafka v0.14.1\n>\n",
+  "visible": false,
+  "html": ""
+ },
+ {
+  "name": "CDATA",
+  "body": "<![CDATA[\nallow-unyank: kafka v0.14.1\n]]>\n",
+  "visible": false,
+  "html": ""
+ },
+ {
+  "name": "inline code",
+  "body": "Why `allow-unyank: kafka v0.14.1`\n",
+  "visible": false,
+  "html": "<p dir=\"auto\">Why <code class=\"notranslate\">allow-unyank: kafka v0.14.1</code></p>"
+ },
+ {
+  "name": "indented code block",
+  "body": "Why.\n\n    allow-unyank: kafka v0.14.1\n",
+  "visible": false,
+  "html": "<p dir=\"auto\">Why.</p>\n<pre class=\"notranslate\"><code class=\"notranslate\">allow-unyank: kafka v0.14.1\n</code></pre>"
+ },
+ {
+  "name": "image alt attribute",
+  "body": "x <img alt=\"allow-unyank: kafka v0.14.1\"> y\n",
+  "visible": false,
+  "html": "<p dir=\"auto\">x <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"\"><img alt=\"allow-unyank: kafka v0.14.1\" style=\"max-width: 100%;\"></a> y</p>"
+ },
+ {
+  "name": "part of a longer line",
+  "body": "Why: allow-unyank: kafka v0.14.1\n",
+  "visible": false,
+  "html": "<p dir=\"auto\">Why: allow-unyank: kafka v0.14.1</p>"
+ }
+]

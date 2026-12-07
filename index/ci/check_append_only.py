@@ -36,9 +36,12 @@ deprecation, a revocation and new versions. A label waives only the items the
 pull request body names, one line each: `allow-unyank: <name> <version>`
 (`allow-unyank: <name> *` for a removed entry file or revocation) and
 `allow-tier-change: <name>`, where <name> is the connector name or
-processors/<name>. Lines inside HTML comments or code fences do not count;
-CRLF line endings are fine. Waived findings are printed as warnings. When the base cannot be read the check fails: it
-cannot tell whether the change is safe, so it does not guess.
+processors/<name>. A line counts only if GitHub's renderer (POST /markdown,
+gfm) shows it as a whole visible text line outside code: comments, HTML
+blocks, fences, inline code and attributes do not count. If the body cannot be
+rendered (no token, API error) no waiver counts. Waived findings are printed
+as warnings. When the base cannot be read the check fails: it cannot tell
+whether the change is safe, so it does not guess.
 
 Usage:
   check_append_only.py <base-git-revision>
@@ -67,6 +70,7 @@ Usage:
 Findings are also written to $GITHUB_STEP_SUMMARY when it is set.
 """
 
+import html.parser
 import json
 import os
 import pathlib
@@ -87,37 +91,97 @@ DIRECTIVE_RE = re.compile(r"^[ \t]*(allow-unyank|allow-tier-change):[ \t]*(\S+)(
 # go.mod/go.sum: a `replace` of github.com/conduitio/conduit swaps out
 # index.Verify without touching any other listed path.
 CHECKER_PATHS = ("index/ci/", "cmd/index-verify/", ".github/workflows/index-sign.yml", "go.mod", "go.sum")
-# An HTML comment closes at the first `-->` or `--!>`; unclosed, it hides the
-# rest of the body on GitHub, so it runs to the end here too.
-COMMENT_RE = re.compile(r"<!--.*?(?:--!?>|\Z)", re.DOTALL)
-FENCE_OPEN_RE = re.compile(r"^[ \t]*(`{3,}|~{3,})")
-FENCE_CLOSE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*$")
+class RenderError(Exception):
+    """The pull request body could not be rendered, so no waiver can be proven."""
 
 
-def visible_text(body):
-    """The part of a pull request body GitHub renders as ordinary text.
+def github_renderer(repo, token):
+    """body -> HTML with GitHub's own renderer (POST /markdown, gfm, repo context).
 
-    Line endings are normalized, HTML comments and fenced code blocks are
-    removed. A fence closes only with a line of the same character at least as
-    long as its opener, indented at most three spaces; an unclosed fence or
-    comment runs to the end. Erring here only drops visible lines, which
-    refuses a waiver (fails closed); it must never keep a hidden one.
+    Whether a directive line is visible on the pull request is decided by the
+    same renderer GitHub uses, not by a copy of CommonMark's HTML block rules.
+    Any error, non-200 response or missing token raises RenderError.
     """
-    text = (body or "").replace("\r\n", "\n").replace("\r", "\n")
-    text = COMMENT_RE.sub("", text)
-    out, fence = [], None
-    for line in text.split("\n"):
-        if fence is None:
-            m = FENCE_OPEN_RE.match(line)
-            if m:
-                fence = m.group(1)
-                continue
-            out.append(line)
-        else:
-            m = FENCE_CLOSE_RE.match(line)
-            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence):
-                fence = None
-    return "\n".join(out)
+    if not repo or not token:
+        def unavailable(body):
+            raise RenderError("GITHUB_REPOSITORY/GH_TOKEN not set")
+        return unavailable
+
+    cache = {}
+
+    def render(body):
+        if body in cache:
+            return cache[body]
+        data = json.dumps({"text": body, "mode": "gfm", "context": repo}).encode()
+        req = urllib.request.Request(
+            "https://api.github.com/markdown",
+            data=data,
+            method="POST",
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": f"Bearer {token}",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "Content-Type": "application/json",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                if resp.status != 200:
+                    raise RenderError(f"POST /markdown returned HTTP {resp.status}")
+                html_text = resp.read().decode("utf-8")
+        except RenderError:
+            raise
+        except Exception as err:  # noqa: BLE001 - any failure means "not proven"
+            raise RenderError(f"POST /markdown failed: {err}") from err
+        cache[body] = html_text
+        return html_text
+
+    return render
+
+
+# Text inside these is not ordinary visible text (code, or content GitHub
+# would not show); attributes are never text.
+SKIP_TAGS = {"code", "pre", "script", "style", "template", "textarea", "noscript", "head", "title"}
+BLOCK_TAGS = {
+    "p", "div", "li", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "table", "thead",
+    "tbody", "tr", "td", "th", "br", "hr", "details", "summary", "dl", "dt", "dd", "section", "article",
+}
+VOID_TAGS = {"br", "hr", "img", "input", "meta", "link", "wbr", "source", "area", "col", "embed", "param", "track"}
+
+
+class _VisibleText(html.parser.HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts, self.skip = [], []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in BLOCK_TAGS:
+            self.parts.append("\n")
+        hidden = any(k == "hidden" or (k == "style" and v and "display" in v) for k, v in attrs)
+        if tag not in VOID_TAGS and (tag in SKIP_TAGS or hidden or self.skip):
+            self.skip.append(tag)
+
+    def handle_startendtag(self, tag, attrs):
+        if tag in BLOCK_TAGS:
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag):
+        if self.skip and self.skip[-1] == tag:
+            self.skip.pop()
+        if tag in BLOCK_TAGS:
+            self.parts.append("\n")
+
+    def handle_data(self, data):
+        if not self.skip:
+            self.parts.append(data)
+
+
+def visible_lines(rendered_html):
+    """The text lines a reader sees in rendered HTML, stripped, outside code."""
+    p = _VisibleText()
+    p.feed(rendered_html)
+    p.close()
+    return [line.strip() for line in "".join(p.parts).split("\n") if line.strip()]
 
 
 def scope_directive(kind, key):
@@ -138,16 +202,19 @@ def scope_directive(kind, key):
     return f"{DIRECTIVE[UNYANK]}: {name} {target}"
 
 
-def scoped(kind, key, body):
-    """True when body has the directive line for this finding.
+def scoped(kind, key, body, render):
+    """True when body shows the directive line for this finding.
 
-    Line endings are normalized first (the GitHub web editor saves CRLF), and
-    directives inside HTML comments or fenced code blocks do not count: a
-    waiver must be visible on the rendered pull request.
+    The body is rendered with GitHub's renderer (render: body -> HTML) and the
+    directive counts only as a whole visible text line outside code: text in
+    comments, HTML blocks, code fences, inline code or attributes is not seen
+    by a reader, so it waives nothing. Raises RenderError when rendering fails.
     """
     want = scope_directive(kind, key).split(":", 1)
     wname, *wrest = want[1].split()
-    for m in DIRECTIVE_RE.finditer(visible_text(body)):
+    if not (body or "").strip():
+        return False
+    for m in DIRECTIVE_RE.finditer("\n".join(visible_lines(render(body)))):
         if m.group(1) == want[0] and m.group(2) == wname and (m.group(3) or None) == (wrest[0] if wrest else None):
             return True
     return False
@@ -316,7 +383,7 @@ def github_pulls(repo, sha, token):
         return json.load(resp)
 
 
-def pr_waiver(root, base, kind, key, label, lookup):
+def pr_waiver(root, base, kind, key, label, lookup, render):
     """(True, why) when the finding came in through a merged PR carrying label and
     naming the finding in its body, else (False, why)."""
     try:
@@ -338,9 +405,13 @@ def pr_waiver(root, base, kind, key, label, lookup):
     if not labeled:
         return False, f"introduced by {sha[:12]} in {numbers}, which does not carry {label}"
     for p in labeled:
-        if scoped(kind, key, p.get("body")):
+        try:
+            shown = scoped(kind, key, p.get("body"), render)
+        except RenderError as err:
+            return False, f"introduced by {sha[:12]} in #{p.get('number')}, whose body cannot be rendered to check `{line}`: {err}"
+        if shown:
             return True, f"introduced by {sha[:12]} in #{p.get('number')}, which carries {label} and the line `{line}`"
-    return False, f"introduced by {sha[:12]} in {numbers}, which carries {label} but not the line `{line}`"
+    return False, f"introduced by {sha[:12]} in {numbers}, which carries {label} but does not show the line `{line}`"
 
 
 def load_base(root, rev):
@@ -399,7 +470,7 @@ def parse_args(args):
     return out
 
 
-def main(argv, lookup=None, root=None):
+def main(argv, lookup=None, root=None, render=None):
     opts = parse_args(argv[1:])
     root = root or pathlib.Path(__file__).resolve().parents[2]
     if opts is None:
@@ -457,6 +528,8 @@ def main(argv, lookup=None, root=None):
 
     label = {UNYANK: UNYANK_LABEL, TIER: TIER_LABEL}
     failing = []
+    if render is None:
+        render = github_renderer(os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GH_TOKEN"))
     if opts["from_prs"]:
         if lookup is None:
             repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GH_TOKEN")
@@ -468,7 +541,7 @@ def main(argv, lookup=None, root=None):
             if lookup is None:
                 ok, why = False, "GITHUB_REPOSITORY/GH_TOKEN not set, so no pull request can be checked"
             else:
-                ok, why = pr_waiver(root, b, kind, key, label[kind], lookup)
+                ok, why = pr_waiver(root, b, kind, key, label[kind], lookup, render)
             if ok:
                 print(f"::warning::{msg} (waived: {why})")
                 report.append(f"- waived: {msg} ({why})")
@@ -483,9 +556,15 @@ def main(argv, lookup=None, root=None):
         for kind, key, msg, _ in findings:
             if kind == FATAL or not labeled[kind]:
                 failing.append(msg)
-            elif not scoped(kind, key, body):
-                failing.append(f"{msg} (the {label[kind]} label is set, but the pull request body lacks the line `{scope_directive(kind, key)}`)")
             else:
+                try:
+                    shown = scoped(kind, key, body, render)
+                    why = f"the pull request body does not show the line `{scope_directive(kind, key)}`"
+                except RenderError as err:
+                    shown, why = False, f"the pull request body cannot be rendered to check `{scope_directive(kind, key)}`: {err}"
+                if not shown:
+                    failing.append(f"{msg} (the {label[kind]} label is set, but {why})")
+                    continue
                 print(f"::warning::{msg} (allowed by the {label[kind]} label and `{scope_directive(kind, key)}`)")
                 report.append(f"- waived by {label[kind]}: {msg}")
     for msg in failing:

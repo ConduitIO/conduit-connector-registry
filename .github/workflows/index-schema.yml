@@ -65,6 +65,10 @@ jobs:
           # A label waives only the items the body names, one per line:
           # `allow-unyank: kafka v0.14.1`, `allow-tier-change: elasticsearch`.
           INDEX_PR_BODY: ${{ github.event.pull_request.body }}
+          # GitHub's renderer (POST /markdown) decides whether a body line is
+          # visible; the read-only job token is enough. Without it nothing is
+          # waived.
+          GH_TOKEN: ${{ github.token }}
         run: python index/ci/check_append_only.py "$BASE_SHA"
 
       # Network check: reads specification.name from connector.yaml (or the

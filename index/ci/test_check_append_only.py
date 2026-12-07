@@ -8,7 +8,10 @@ pair is the regression this check exists for.
 Run: python -m unittest discover -s index/ci
 """
 
+import contextlib
 import copy
+import html
+import io
 import json
 import os
 import pathlib
@@ -21,6 +24,16 @@ import unittest
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import check_append_only as cao  # noqa: E402
+
+def simple_render(body):
+    """A stand-in for GitHub's renderer where every line is a visible paragraph.
+
+    Tests about which waivers apply use it; which lines GitHub shows is tested
+    against captured renders in RenderedBodiesTest.
+    """
+    text = (body or "").replace("\r\n", "\n").replace("\r", "\n")
+    return "".join(f"<p>{html.escape(line)}</p>\n" for line in text.split("\n"))
+
 
 YANKED = ["v0.14.1", "v0.14.2", "v0.15.0", "v0.16.0", "v0.17.0", "v0.18.0"]
 UNYANK_BODY = "Why: reviewed.\n" + "\n".join(f"allow-unyank: kafka {v}" for v in YANKED) + "\n"
@@ -152,62 +165,13 @@ class CompareTest(unittest.TestCase):
         head["connectors/kafka.json"]["tier"] = "certified"
         self.assertEqual(cao.compare(self.base, head), [])
 
-    def test_crlf_body_with_several_directives(self):
-        body = "Why: reviewed.\r\nallow-unyank: kafka v0.14.1\r\nallow-unyank: kafka v0.15.0\r\nallow-tier-change: kafka\r\nmore text\r\n"
-        self.assertTrue(cao.scoped(cao.UNYANK, ("connectors/kafka.json", "v0.14.1", "yanked"), body))
-        self.assertTrue(cao.scoped(cao.UNYANK, ("connectors/kafka.json", "v0.15.0", "deprecated"), body))
-        self.assertTrue(cao.scoped(cao.TIER, ("connectors/kafka.json", "tier"), body))
-        self.assertTrue(cao.scoped(cao.UNYANK, ("connectors/kafka.json", "v0.14.1", "yanked"), body.replace("\r\n", "\r")))
-        self.assertFalse(cao.scoped(cao.UNYANK, ("connectors/kafka.json", "v0.16.0", "yanked"), body))
-
-    def test_hidden_directives_do_not_count(self):
-        key = ("connectors/kafka.json", "v0.14.1", "yanked")
-        for body in (
-            "<!--\nallow-unyank: kafka v0.14.1\n-->\n",
-            "text <!-- x -->\n<!-- allow-unyank: kafka v0.14.1 -->\n",
-            "```\nallow-unyank: kafka v0.14.1\n```\n",
-            "~~~text\r\nallow-unyank: kafka v0.14.1\r\n~~~\r\n",
-        ):
-            with self.subTest(body=body):
-                self.assertFalse(cao.scoped(cao.UNYANK, key, body))
-        self.assertTrue(cao.scoped(cao.UNYANK, key, "<!-- note -->\nallow-unyank: kafka v0.14.1\n"))
-
-    def test_hidden_directives_edge_cases(self):
-        key = ("connectors/kafka.json", "v0.14.1", "yanked")
-        line = "allow-unyank: kafka v0.14.1"
-        hidden = {
-            "unclosed comment": f"Why.\n<!-- note\n{line}\n",
-            "comment closed with --!>": f"<!-- x\n{line}\n--!>\n",
-            "4-backtick fence with a 3-backtick line inside": f"````\n```\n{line}\n````\n",
-            "4-tilde fence": f"~~~~\n{line}\n~~~~\n",
-            "unclosed backtick fence": f"```\n{line}\n",
-            "unclosed tilde fence": f"~~~\n{line}\n",
-            "fence closed by the other character": f"```\n~~~\n{line}\n",
-            "shorter closer does not close": f"`````\n````\n{line}\n",
-            "closer indented 4 spaces does not close": f"```\n    ```\n{line}\n",
-            "CRLF unclosed comment": f"<!--\r\n{line}\r\n",
-        }
-        for name, body in hidden.items():
-            with self.subTest(name):
-                self.assertFalse(cao.scoped(cao.UNYANK, key, body), body)
-        visible = {
-            "after a closed comment": f"<!-- a -->\n{line}\n",
-            "after a --!> comment": f"<!-- a --!>\n{line}\n",
-            "after a 4-backtick fence closed by 5": f"````\nx\n`````\n{line}\n",
-            "after a tilde fence": f"~~~\nx\n~~~\n{line}\n",
-            "after a fence closed with indent 3": f"```\nx\n   ```\n{line}\n",
-        }
-        for name, body in visible.items():
-            with self.subTest(name):
-                self.assertTrue(cao.scoped(cao.UNYANK, key, body), body)
-
     def test_processor_and_connector_directives_do_not_collide(self):
         proc = ("processors/kafka.json", "v1", "yanked")
         conn = ("connectors/kafka.json", "v1", "yanked")
         self.assertEqual(cao.scope_directive(cao.UNYANK, proc), "allow-unyank: processors/kafka v1")
-        self.assertFalse(cao.scoped(cao.UNYANK, proc, "allow-unyank: kafka v1"))
-        self.assertFalse(cao.scoped(cao.UNYANK, conn, "allow-unyank: processors/kafka v1"))
-        self.assertTrue(cao.scoped(cao.UNYANK, proc, "allow-unyank: processors/kafka v1"))
+        self.assertFalse(cao.scoped(cao.UNYANK, proc, "allow-unyank: kafka v1", simple_render))
+        self.assertFalse(cao.scoped(cao.UNYANK, conn, "allow-unyank: processors/kafka v1", simple_render))
+        self.assertTrue(cao.scoped(cao.UNYANK, proc, "allow-unyank: processors/kafka v1", simple_render))
 
 
 class CommandTest(unittest.TestCase):
@@ -231,13 +195,20 @@ class CommandTest(unittest.TestCase):
     def git(self, *args):
         return subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True, text=True).stdout
 
-    def run_check(self, *args, **env):
-        return subprocess.run(
-            [sys.executable, str(self.root / "index" / "ci" / "check_append_only.py"), *args],
-            capture_output=True,
-            text=True,
-            env={**os.environ, "INDEX_ALLOW_UNYANK": "", "INDEX_ALLOW_TIER_CHANGE": "", **env},
-        )
+    def run_check(self, *args, render=simple_render, **env):
+        """main() in process against this temporary repository; returns returncode/stdout/stderr."""
+        out, err = io.StringIO(), io.StringIO()
+        old = dict(os.environ)
+        for k in ("GITHUB_STEP_SUMMARY", "INDEX_PR_BODY"):
+            os.environ.pop(k, None)
+        os.environ.update({"INDEX_ALLOW_UNYANK": "", "INDEX_ALLOW_TIER_CHANGE": "", **env})
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                rc = cao.main(["check_append_only.py", *args], root=self.root, render=render)
+        finally:
+            os.environ.clear()
+            os.environ.update(old)
+        return subprocess.CompletedProcess(args, rc, out.getvalue(), err.getvalue())
 
     def apply_pr129(self):
         shutil.copy(HERE / "testdata" / "pr129-head-kafka.json", self.root / "index" / "connectors" / "kafka.json")
@@ -264,7 +235,7 @@ class CommandTest(unittest.TestCase):
         self.apply_pr129()
         p = self.run_check(self.base, INDEX_ALLOW_UNYANK="true")
         self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
-        self.assertIn("lacks the line `allow-unyank: kafka v0.14.1`", p.stdout)
+        self.assertIn("does not show the line `allow-unyank: kafka v0.14.1`", p.stdout)
 
     def test_label_waives_only_the_named_versions(self):
         self.apply_pr129()
@@ -278,6 +249,30 @@ class CommandTest(unittest.TestCase):
         self.apply_pr129()
         p = self.run_check(self.base, INDEX_ALLOW_UNYANK="true", INDEX_PR_BODY=UNYANK_BODY.replace("\n", "\r\n"))
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
+    def broken_render(self, body):
+        raise cao.RenderError("POST /markdown returned HTTP 502")
+
+    def test_render_failure_waives_nothing_at_pr_time(self):
+        self.apply_pr129()
+        p = self.run_check(self.base, render=self.broken_render, INDEX_ALLOW_UNYANK="true", INDEX_PR_BODY=UNYANK_BODY)
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("cannot be rendered", p.stdout)
+
+    def test_no_token_waives_nothing_at_pr_time(self):
+        self.apply_pr129()
+        p = self.run_check(self.base, render=None, INDEX_ALLOW_UNYANK="true", INDEX_PR_BODY=UNYANK_BODY, GH_TOKEN="", GITHUB_REPOSITORY="")
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("GITHUB_REPOSITORY/GH_TOKEN not set", p.stdout)
+
+    def test_directive_hidden_by_the_renderer_waives_nothing(self):
+        # The processing-instruction body from the captured renders: GitHub shows nothing.
+        case = next(c for c in json.loads((HERE / "testdata" / "rendered-bodies.json").read_text())
+                    if c["name"] == "processing instruction")
+        self.write_entry(lambda d: next(v for v in d["versions"] if v["version"] == "v0.14.1").pop("yanked"))
+        p = self.run_check(self.base, render=lambda body: case["html"], INDEX_ALLOW_UNYANK="true", INDEX_PR_BODY=case["body"])
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("does not show the line `allow-unyank: kafka v0.14.1`", p.stdout)
 
     def test_body_line_must_name_the_connector(self):
         self.apply_pr129()
@@ -351,11 +346,8 @@ class CommandTest(unittest.TestCase):
         self.git("-c", "user.name=conduit-registry-signer[bot]", "-c", "user.email=registry-signer@conduitdata.io",
                  "commit", "-q", "-m", "chore(index): root-sign index/index.json")
 
-    def check_signed(self, lookup=None, env=None, extra=None, bases=None):
+    def check_signed(self, lookup=None, env=None, extra=None, bases=None, render=simple_render):
         """Run main() in process so the PR lookup can be faked; returns (exit code, stdout)."""
-        import contextlib
-        import io
-
         out = io.StringIO()
         old = dict(os.environ)
         os.environ.pop("GITHUB_STEP_SUMMARY", None)
@@ -363,7 +355,7 @@ class CommandTest(unittest.TestCase):
         try:
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
                 base_args = [a for b in (bases or [self.signed_base()]) for a in ("--base-json", b)]
-                rc = cao.main(["x", *base_args, *(extra or []), "--waivers-from-prs"], lookup=lookup, root=self.root)
+                rc = cao.main(["x", *base_args, *(extra or []), "--waivers-from-prs"], lookup=lookup, root=self.root, render=render)
         finally:
             os.environ.clear()
             os.environ.update(old)
@@ -395,7 +387,7 @@ class CommandTest(unittest.TestCase):
         body = UNYANK_BODY.replace("allow-unyank: kafka v0.15.0\n", "")
         rc, out = self.check_signed(lookup=lambda c: [self.pr(7, "registry/allow-unyank", body=body)] if c == sha else [])
         self.assertEqual(rc, 1, out)
-        self.assertIn("but not the line `allow-unyank: kafka v0.15.0`", out)
+        self.assertIn("but does not show the line `allow-unyank: kafka v0.15.0`", out)
 
     def test_waiver_from_labeled_merged_pr(self):
         self.apply_pr129()
@@ -410,6 +402,17 @@ class CommandTest(unittest.TestCase):
         body = UNYANK_BODY.replace("\n", "\r\n")
         rc, out = self.check_signed(lookup=lambda c: [self.pr(7, "registry/allow-unyank", body=body)] if c == sha else [])
         self.assertEqual(rc, 0, out)
+
+    def test_render_failure_waives_nothing_at_signing_time(self):
+        self.apply_pr129()
+        sha = self.commit("un-yank")
+
+        def broken(body):
+            raise cao.RenderError("POST /markdown failed: timeout")
+
+        rc, out = self.check_signed(lookup=lambda c: [self.pr(7, "registry/allow-unyank")] if c == sha else [], render=broken)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("cannot be rendered", out)
 
     def test_waiver_refused_without_label_or_merge(self):
         self.apply_pr129()
@@ -568,6 +571,60 @@ class CommandTest(unittest.TestCase):
     def test_missing_signed_base_fails_closed(self):
         p = self.run_check("--base-json", str(self.root / "nope.json"))
         self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
+
+
+
+class RenderedBodiesTest(unittest.TestCase):
+    """Which body lines count, decided on GitHub's real renders.
+
+    testdata/rendered-bodies.json holds each body with the HTML POST /markdown
+    (gfm, this repository) returned for it; testdata/capture_rendered.py
+    re-captures it. INDEX_LIVE_RENDER=1 with GH_TOKEN also renders every case
+    live and checks the decisions still hold.
+    """
+
+    KEY = ("connectors/kafka.json", "v0.14.1", "yanked")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cases = json.loads((HERE / "testdata" / "rendered-bodies.json").read_text())
+
+    def test_captured_renders(self):
+        names = {c["name"] for c in self.cases}
+        for needed in ("unclosed comment", "comment closed with --!>", "4-tilde fence", "unclosed backtick fence",
+                       "processing instruction", "unclosed processing instruction", "declaration", "CDATA",
+                       "after an empty <!--> comment", "tab-indented backticks are not a fence",
+                       "backtick in the info string is not a fence", "after a fence containing <!--",
+                       "CRLF with several directives", "image alt attribute", "inline code"):
+            self.assertIn(needed, names)
+        for c in self.cases:
+            with self.subTest(c["name"]):
+                got = cao.scoped(cao.UNYANK, self.KEY, c["body"], lambda body, c=c: c["html"])
+                self.assertEqual(got, c["visible"], c["html"])
+
+    def test_crlf_body_shows_every_directive(self):
+        c = next(c for c in self.cases if c["name"] == "CRLF with several directives")
+        render = lambda body: c["html"]  # noqa: E731
+        self.assertTrue(cao.scoped(cao.UNYANK, ("connectors/kafka.json", "v0.15.0", "deprecated"), c["body"], render))
+        self.assertTrue(cao.scoped(cao.TIER, ("connectors/kafka.json", "tier"), c["body"], render))
+        self.assertFalse(cao.scoped(cao.UNYANK, ("connectors/kafka.json", "v0.16.0", "yanked"), c["body"], render))
+
+    def test_render_failure_raises(self):
+        def broken(body):
+            raise cao.RenderError("HTTP 500")
+
+        with self.assertRaises(cao.RenderError):
+            cao.scoped(cao.UNYANK, self.KEY, "allow-unyank: kafka v0.14.1", broken)
+        with self.assertRaises(cao.RenderError):
+            cao.github_renderer("", "")("allow-unyank: kafka v0.14.1")
+
+    @unittest.skipUnless(os.environ.get("INDEX_LIVE_RENDER") == "1" and os.environ.get("GH_TOKEN"),
+                         "set INDEX_LIVE_RENDER=1 and GH_TOKEN to render with the real API")
+    def test_live_renders(self):
+        render = cao.github_renderer("ConduitIO/conduit-connector-registry", os.environ["GH_TOKEN"])
+        for c in self.cases:
+            with self.subTest(c["name"]):
+                self.assertEqual(cao.scoped(cao.UNYANK, self.KEY, c["body"], render), c["visible"])
 
 
 if __name__ == "__main__":
