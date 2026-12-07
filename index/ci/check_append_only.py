@@ -36,10 +36,12 @@ deprecation, a revocation and new versions. A label waives only the items the
 pull request body names, one line each: `allow-unyank: <name> <version>`
 (`allow-unyank: <name> *` for a removed entry file or revocation) and
 `allow-tier-change: <name>`, where <name> is the connector name or
-processors/<name>. A line counts only if GitHub's renderer (POST /markdown,
-gfm) shows it as a whole visible text line outside code: comments, HTML
-blocks, fences, inline code and attributes do not count. If the body cannot be
-rendered (no token, API error) no waiver counts. Waived findings are printed
+processors/<name>. A line counts only if GitHub's rendering shows it as a
+whole visible text line outside code: comments, HTML blocks, fences, inline
+code, attributes and the content of a collapsed <details> (other than its
+summary) do not count. At PR time the body is rendered with POST /markdown
+(gfm); at signing time the merged PR's own body_html is used. If there is no
+rendering (no token, API error, no body_html) no waiver counts. Waived findings are printed
 as warnings. When the base cannot be read the check fails: it cannot tell
 whether the change is safe, so it does not guess.
 
@@ -150,29 +152,53 @@ VOID_TAGS = {"br", "hr", "img", "input", "meta", "link", "wbr", "source", "area"
 
 
 class _VisibleText(html.parser.HTMLParser):
+    """Collects the text a reader sees without clicking anything.
+
+    Each open element has a frame (tag, visible, collapsed). A collapsed
+    <details> (no `open` attribute) shows only its <summary>; everything else
+    inside it is hidden, at any depth.
+    """
+
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.parts, self.skip = [], []
+        self.parts, self.stack = [], []
+
+    def _visible_here(self):
+        if not self.stack:
+            return True
+        _, visible, collapsed = self.stack[-1]
+        return visible and not collapsed
 
     def handle_starttag(self, tag, attrs):
         if tag in BLOCK_TAGS:
             self.parts.append("\n")
-        hidden = any(k == "hidden" or (k == "style" and v and "display" in v) for k, v in attrs)
-        if tag not in VOID_TAGS and (tag in SKIP_TAGS or hidden or self.skip):
-            self.skip.append(tag)
+        if tag in VOID_TAGS:
+            return
+        if self.stack:
+            _, parent_visible, parent_collapsed = self.stack[-1]
+            base = parent_visible if (not parent_collapsed or tag == "summary") else False
+        else:
+            base = True
+        names = {k for k, _ in attrs}
+        hidden = "hidden" in names or any(k == "style" and v and "display" in v for k, v in attrs)
+        visible = base and tag not in SKIP_TAGS and not hidden
+        self.stack.append((tag, visible, tag == "details" and "open" not in names))
 
     def handle_startendtag(self, tag, attrs):
         if tag in BLOCK_TAGS:
             self.parts.append("\n")
 
     def handle_endtag(self, tag):
-        if self.skip and self.skip[-1] == tag:
-            self.skip.pop()
+        # Pop to the matching open element; GitHub's HTML is well formed.
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                break
         if tag in BLOCK_TAGS:
             self.parts.append("\n")
 
     def handle_data(self, data):
-        if not self.skip:
+        if self._visible_here():
             self.parts.append(data)
 
 
@@ -374,7 +400,9 @@ def github_pulls(repo, sha, token):
     req = urllib.request.Request(
         f"https://api.github.com/repos/{repo}/commits/{sha}/pulls?per_page=100",
         headers={
-            "Accept": "application/vnd.github+json",
+            # body_html: GitHub's own rendering of each pull request body,
+            # used to decide which waiver lines are visible.
+            "Accept": "application/vnd.github.html+json",
             "Authorization": f"Bearer {token}",
             "X-GitHub-Api-Version": "2022-11-28",
         },
@@ -383,7 +411,7 @@ def github_pulls(repo, sha, token):
         return json.load(resp)
 
 
-def pr_waiver(root, base, kind, key, label, lookup, render):
+def pr_waiver(root, base, kind, key, label, lookup):
     """(True, why) when the finding came in through a merged PR carrying label and
     naming the finding in its body, else (False, why)."""
     try:
@@ -406,12 +434,29 @@ def pr_waiver(root, base, kind, key, label, lookup, render):
         return False, f"introduced by {sha[:12]} in {numbers}, which does not carry {label}"
     for p in labeled:
         try:
-            shown = scoped(kind, key, p.get("body"), render)
+            shown = scoped(kind, key, p.get("body"), pr_body_html(p))
         except RenderError as err:
             return False, f"introduced by {sha[:12]} in #{p.get('number')}, whose body cannot be rendered to check `{line}`: {err}"
         if shown:
             return True, f"introduced by {sha[:12]} in #{p.get('number')}, which carries {label} and the line `{line}`"
     return False, f"introduced by {sha[:12]} in {numbers}, which carries {label} but does not show the line `{line}`"
+
+
+def pr_body_html(pull):
+    """A renderer that returns the pull request's own body_html (from the API).
+
+    The signing-time check uses GitHub's rendering of the merged PR as stored,
+    not a re-render. A missing body_html raises RenderError, so nothing is
+    waived.
+    """
+
+    def render(body):
+        html_text = pull.get("body_html") if isinstance(pull, dict) else None
+        if not isinstance(html_text, str):
+            raise RenderError(f"#{pull.get('number') if isinstance(pull, dict) else '?'} has no body_html")
+        return html_text
+
+    return render
 
 
 def load_base(root, rev):
@@ -541,7 +586,7 @@ def main(argv, lookup=None, root=None, render=None):
             if lookup is None:
                 ok, why = False, "GITHUB_REPOSITORY/GH_TOKEN not set, so no pull request can be checked"
             else:
-                ok, why = pr_waiver(root, b, kind, key, label[kind], lookup, render)
+                ok, why = pr_waiver(root, b, kind, key, label[kind], lookup)
             if ok:
                 print(f"::warning::{msg} (waived: {why})")
                 report.append(f"- waived: {msg} ({why})")

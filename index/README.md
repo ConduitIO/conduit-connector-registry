@@ -23,7 +23,8 @@ processors (`ai.chunk` and `ai.embed`).
    item (`allow-unyank: kafka v0.14.1`, `allow-unyank: kafka *` for a removed file or revocation,
    `allow-tier-change: elasticsearch`; a processor is `processors/<name>`). A label waives nothing
    the body does not name. A line counts only if GitHub's renderer (`POST /markdown`) shows it as
-   visible text outside code; if the body cannot be rendered, nothing is waived.
+   visible text outside code and outside a collapsed `<details>` (signing uses the merged PR's
+   `body_html`); if there is no rendering, nothing is waived.
    A maintainer checks every pinned artifact and sigstore bundle against the GitHub
    release before merging.
 3. After merge, a maintainer dispatches `index-sign` (`.github/workflows/index-sign.yml`). An

@@ -377,9 +377,10 @@ class CommandTest(unittest.TestCase):
         self.assertEqual(rc, 1, out)
         self.assertIn("did not come from a merged pull request", out)
 
-    def pr(self, number, *labels, merged=True, body=UNYANK_BODY):
+    def pr(self, number, *labels, merged=True, body=UNYANK_BODY, body_html=None):
         return {"number": number, "merged_at": "2026-12-06T00:00:00Z" if merged else None,
-                "labels": [{"name": n} for n in labels], "body": body}
+                "labels": [{"name": n} for n in labels], "body": body,
+                "body_html": simple_render(body) if body_html is None else body_html}
 
     def test_waiver_needs_the_body_line_in_the_pr(self):
         self.apply_pr129()
@@ -407,12 +408,23 @@ class CommandTest(unittest.TestCase):
         self.apply_pr129()
         sha = self.commit("un-yank")
 
-        def broken(body):
-            raise cao.RenderError("POST /markdown failed: timeout")
-
-        rc, out = self.check_signed(lookup=lambda c: [self.pr(7, "registry/allow-unyank")] if c == sha else [], render=broken)
+        pull = self.pr(7, "registry/allow-unyank")
+        del pull["body_html"]
+        rc, out = self.check_signed(lookup=lambda c: [pull] if c == sha else [])
         self.assertEqual(rc, 1, out)
-        self.assertIn("cannot be rendered", out)
+        self.assertIn("has no body_html", out)
+
+    def test_signing_time_uses_the_prs_body_html(self):
+        # The raw body has the line, but GitHub's stored rendering does not
+        # show it (collapsed <details>): nothing is waived.
+        self.apply_pr129()
+        sha = self.commit("un-yank")
+        case = next(c for c in json.loads((HERE / "testdata" / "rendered-bodies.json").read_text())
+                    if c["name"] == "inside collapsed details")
+        pull = self.pr(7, "registry/allow-unyank", body=UNYANK_BODY, body_html=case["html"])
+        rc, out = self.check_signed(lookup=lambda c: [pull] if c == sha else [])
+        self.assertEqual(rc, 1, out)
+        self.assertIn("does not show the line", out)
 
     def test_waiver_refused_without_label_or_merge(self):
         self.apply_pr129()
@@ -595,7 +607,9 @@ class RenderedBodiesTest(unittest.TestCase):
                        "processing instruction", "unclosed processing instruction", "declaration", "CDATA",
                        "after an empty <!--> comment", "tab-indented backticks are not a fence",
                        "backtick in the info string is not a fence", "after a fence containing <!--",
-                       "CRLF with several directives", "image alt attribute", "inline code"):
+                       "CRLF with several directives", "image alt attribute", "inline code",
+                       "inside collapsed details", "inside open details", "collapsed details nested in open details",
+                       "in the summary of collapsed details"):
             self.assertIn(needed, names)
         for c in self.cases:
             with self.subTest(c["name"]):

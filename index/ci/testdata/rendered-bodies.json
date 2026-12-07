@@ -90,10 +90,40 @@
   "html": "<p dir=\"auto\">``` a`b<br>\nallow-unyank: kafka v0.14.1</p>"
  },
  {
-  "name": "inside details",
+  "name": "inside collapsed details",
   "body": "<details><summary>s</summary>\n\nallow-unyank: kafka v0.14.1\n\n</details>\n",
-  "visible": true,
+  "visible": false,
   "html": "<details><summary>s</summary>\n<p dir=\"auto\">allow-unyank: kafka v0.14.1</p>\n</details>"
+ },
+ {
+  "name": "inside open details",
+  "body": "<details open><summary>s</summary>\n\nallow-unyank: kafka v0.14.1\n\n</details>\n",
+  "visible": true,
+  "html": "<details open=\"\"><summary>s</summary>\n<p dir=\"auto\">allow-unyank: kafka v0.14.1</p>\n</details>"
+ },
+ {
+  "name": "in the summary of collapsed details",
+  "body": "<details><summary>allow-unyank: kafka v0.14.1</summary>\n\nx\n\n</details>\n",
+  "visible": true,
+  "html": "<details><summary>allow-unyank: kafka v0.14.1</summary>\n<p dir=\"auto\">x</p>\n</details>"
+ },
+ {
+  "name": "collapsed details nested in open details",
+  "body": "<details open><summary>a</summary>\n\n<details><summary>b</summary>\n\nallow-unyank: kafka v0.14.1\n\n</details>\n\n</details>\n",
+  "visible": false,
+  "html": "<details open=\"\"><summary>a</summary>\n<details><summary>b</summary>\n<p dir=\"auto\">allow-unyank: kafka v0.14.1</p>\n</details>\n</details>"
+ },
+ {
+  "name": "open details nested in collapsed details",
+  "body": "<details><summary>a</summary>\n\n<details open><summary>b</summary>\n\nallow-unyank: kafka v0.14.1\n\n</details>\n\n</details>\n",
+  "visible": false,
+  "html": "<details><summary>a</summary>\n<details open=\"\"><summary>b</summary>\n<p dir=\"auto\">allow-unyank: kafka v0.14.1</p>\n</details>\n</details>"
+ },
+ {
+  "name": "after collapsed details",
+  "body": "<details><summary>s</summary>\n\nx\n\n</details>\n\nallow-unyank: kafka v0.14.1\n",
+  "visible": true,
+  "html": "<details><summary>s</summary>\n<p dir=\"auto\">x</p>\n</details>\n<p dir=\"auto\">allow-unyank: kafka v0.14.1</p>"
  },
  {
   "name": "unclosed comment",
