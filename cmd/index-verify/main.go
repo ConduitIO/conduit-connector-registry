@@ -65,7 +65,7 @@ const maxIndexBytes = 32 << 20
 type config struct {
 	in, out, rootPEMPath       string
 	publishedURL, publishedOut string
-	publishedVersionOut        string
+	publishedIndexOut          string
 	httpClient                 *http.Client
 }
 
@@ -76,7 +76,7 @@ func main() {
 	flag.StringVar(&c.rootPEMPath, "root-pub", "", "PEM root public key to verify with instead of the pinned one (tests only)")
 	flag.StringVar(&c.publishedURL, "published-url", "https://registry.conduitdata.io/index.json", "published index to compare versions with")
 	flag.StringVar(&c.publishedOut, "published-out", "", "file to write the published index's signed entries to (required)")
-	flag.StringVar(&c.publishedVersionOut, "published-version-out", "", "optional file to write the published index.version to")
+	flag.StringVar(&c.publishedIndexOut, "published-index-out", "", "optional file to write the verified published index envelope to")
 	flag.Parse()
 	c.httpClient = &http.Client{Timeout: 60 * time.Second}
 	if err := run(c); err != nil {
@@ -114,8 +114,7 @@ func run(c config) error {
 	if err != nil {
 		return fmt.Errorf("published index %s: %w", c.publishedURL, err)
 	}
-	pubVersion, err := notOlder(raw, published)
-	if err != nil {
+	if _, err := notOlder(raw, published); err != nil {
 		return err
 	}
 	if err := writeJSON(out, entries); err != nil {
@@ -124,8 +123,9 @@ func run(c config) error {
 	if err := writeJSON(c.publishedOut, publishedEntries); err != nil {
 		return err
 	}
-	if c.publishedVersionOut != "" {
-		return os.WriteFile(c.publishedVersionOut, []byte(fmt.Sprintf("%d\n", pubVersion)), 0o644)
+	if c.publishedIndexOut != "" {
+		// check_append_only.py finds the commit that signed this exact payload.
+		return os.WriteFile(c.publishedIndexOut, published, 0o644)
 	}
 	return nil
 }

@@ -35,7 +35,9 @@ Editing `yanked.reason`/`yankedAt` is allowed; so are adding a yank, a
 deprecation, a revocation and new versions. A label waives only the items the
 pull request body names, one line each: `allow-unyank: <name> <version>`
 (`allow-unyank: <name> *` for a removed entry file or revocation) and
-`allow-tier-change: <name>`. Waived findings are printed as warnings. When the base cannot be read the check fails: it
+`allow-tier-change: <name>`, where <name> is the connector name or
+processors/<name>. Lines inside HTML comments or code fences do not count;
+CRLF line endings are fine. Waived findings are printed as warnings. When the base cannot be read the check fails: it
 cannot tell whether the change is safe, so it does not guess.
 
 Usage:
@@ -44,16 +46,18 @@ Usage:
       labels arrive as INDEX_ALLOW_UNYANK / INDEX_ALLOW_TIER_CHANGE and the body
       as INDEX_PR_BODY.
   check_append_only.py --base-json <file> [--base-json <file>...]
-                       [--published-version N] --waivers-from-prs
+                       [--published-index <file>] --waivers-from-prs
       Before signing (index-sign.yml): each <file> is written by
       cmd/index-verify, which verifies a root signature with index.Verify and
       the pinned root key and emits the signed payload's entries: one for
       index/index.json and one for the published index, which index-verify
       requires to be no newer than the local one (so a pushed-back older
       envelope cannot become the base). The change must be append-only against
-      every base. --published-version N lists in the summary every change to
-      the checker (index/ci, cmd/index-verify, index-sign.yml) since the commit
-      that signed version N, and fails when no such commit exists. Labels are not read
+      every base. --published-index <file> (the verified published envelope)
+      lists in the summary every change to the checker (index/ci,
+      cmd/index-verify, index-sign.yml, go.mod, go.sum) since the oldest
+      commit whose index/index.json has that payload, and fails when no commit
+      has it. Labels are not read
       from the environment: a waivable finding passes only when the commit that
       introduced it (found in git history) belongs to a merged pull request
       carrying the matching label and body line (commits/{sha}/pulls API, token in
@@ -80,7 +84,10 @@ DIRECTIVE = {UNYANK: "allow-unyank", TIER: "allow-tier-change"}
 DIRECTIVE_RE = re.compile(r"^[ \t]*(allow-unyank|allow-tier-change):[ \t]*(\S+)(?:[ \t]+(\S+))?[ \t]*$", re.MULTILINE)
 # Files whose change can weaken this check itself; any change since the
 # published index is listed for the signing approver.
-CHECKER_PATHS = ("index/ci/", "cmd/index-verify/", ".github/workflows/index-sign.yml")
+# go.mod/go.sum: a `replace` of github.com/conduitio/conduit swaps out
+# index.Verify without touching any other listed path.
+CHECKER_PATHS = ("index/ci/", "cmd/index-verify/", ".github/workflows/index-sign.yml", "go.mod", "go.sum")
+HIDDEN_RE = re.compile(r"<!--.*?-->|^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.DOTALL | re.MULTILINE)
 
 
 def scope_directive(kind, key):
@@ -91,7 +98,10 @@ def scope_directive(kind, key):
     revocation, which has no version), so a labeled PR cannot carry other
     un-yanks along with the one it was reviewed for.
     """
-    name = pathlib.PurePosixPath(key[0]).stem
+    # Connectors are named bare, processors as processors/<name>, so a
+    # connector and a processor with the same name cannot share a directive.
+    path = pathlib.PurePosixPath(key[0])
+    name = path.stem if path.parent.name == "connectors" else f"{path.parent.name}/{path.stem}"
     if kind == TIER:
         return f"{DIRECTIVE[TIER]}: {name}"
     target = key[1] if len(key) == 3 else "*"
@@ -99,31 +109,54 @@ def scope_directive(kind, key):
 
 
 def scoped(kind, key, body):
-    """True when body has the directive line for this finding."""
+    """True when body has the directive line for this finding.
+
+    Line endings are normalized first (the GitHub web editor saves CRLF), and
+    directives inside HTML comments or fenced code blocks do not count: a
+    waiver must be visible on the rendered pull request.
+    """
     want = scope_directive(kind, key).split(":", 1)
     wname, *wrest = want[1].split()
-    for m in DIRECTIVE_RE.finditer(body or ""):
+    text = (body or "").replace("\r\n", "\n").replace("\r", "\n")
+    text = HIDDEN_RE.sub("", text)
+    for m in DIRECTIVE_RE.finditer(text):
         if m.group(1) == want[0] and m.group(2) == wname and (m.group(3) or None) == (wrest[0] if wrest else None):
             return True
     return False
 
 
-def checker_changes(root, published_version):
-    """Lines describing changes to CHECKER_PATHS since the commit that signed published_version.
+def payload_of(envelope_text):
+    """(index.version, payload) of an index envelope, or (None, None)."""
+    try:
+        payload = json.loads(envelope_text)["payload"]
+        return payload["index"]["version"], payload
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return None, None
 
-    Raises LookupError when no commit's index/index.json carries that version.
+
+def checker_changes(root, published_index):
+    """Lines describing changes to CHECKER_PATHS since the commit that signed the published index.
+
+    published_index is the verified published envelope (text). The commit is
+    the OLDEST one whose index/index.json carries the same payload (compared
+    parsed, not as bytes): a later commit can re-serialize the same signed
+    envelope and would otherwise hide every checker change made before it.
+    Raises LookupError when no commit carries that payload.
     """
+    published_version, published_payload = payload_of(published_index)
+    if published_payload is None:
+        raise LookupError("the published index has no payload.index.version")
     signed = None
-    for sha in git(root, "log", "--format=%H", "HEAD", "--", "index/index.json").split():
+    for sha in git(root, "log", "--reverse", "--format=%H", "HEAD", "--", "index/index.json").split():
         try:
-            v = json.loads(git(root, "show", f"{sha}:index/index.json"))["payload"]["index"]["version"]
-        except (subprocess.CalledProcessError, json.JSONDecodeError, KeyError, TypeError):
+            _, payload = payload_of(git(root, "show", f"{sha}:index/index.json"))
+        except subprocess.CalledProcessError:
             continue
-        if v == published_version:
+        if payload == published_payload:
             signed = sha
             break
     if signed is None:
-        raise LookupError(f"no commit in history has index/index.json at the published index.version {published_version}")
+        raise LookupError(f"no commit in history has index/index.json with the published payload (index.version {published_version})")
     stat = git(root, "diff", "--stat", f"{signed}..HEAD", "--", *CHECKER_PATHS).rstrip()
     if not stat:
         return [f"Checker unchanged since {signed[:12]} (published index.version {published_version})."]
@@ -313,23 +346,20 @@ def summary(lines):
 
 
 def parse_args(args):
-    """{"rev": str|None, "base_json": [paths], "from_prs": bool, "published_version": int|None} or None."""
-    out = {"rev": None, "base_json": [], "from_prs": False, "published_version": None}
+    """{"rev": str|None, "base_json": [paths], "from_prs": bool, "published_index": path|None} or None."""
+    out = {"rev": None, "base_json": [], "from_prs": False, "published_index": None}
     i = 0
     while i < len(args):
         a = args[i]
         if a == "--waivers-from-prs":
             out["from_prs"] = True
-        elif a in ("--base-json", "--published-version"):
+        elif a in ("--base-json", "--published-index"):
             if i + 1 >= len(args) or not args[i + 1]:
                 return None
             if a == "--base-json":
                 out["base_json"].append(args[i + 1])
             else:
-                try:
-                    out["published_version"] = int(args[i + 1])
-                except ValueError:
-                    return None
+                out["published_index"] = args[i + 1]
             i += 1
         elif a and not a.startswith("-") and out["rev"] is None:
             out["rev"] = a
@@ -347,7 +377,7 @@ def main(argv, lookup=None, root=None):
     if opts is None:
         print(
             "::error::usage: check_append_only.py <base-git-revision> | "
-            "--base-json <file> [--base-json <file>...] [--published-version N] [--waivers-from-prs]"
+            "--base-json <file> [--base-json <file>...] [--published-index <file>] [--waivers-from-prs]"
         )
         return 2
     bases = []  # (label, entries)
@@ -379,10 +409,10 @@ def main(argv, lookup=None, root=None):
         return 2
 
     report = []
-    if opts["published_version"] is not None:
+    if opts["published_index"] is not None:
         try:
-            report += checker_changes(root, opts["published_version"]) + [""]
-        except (LookupError, subprocess.CalledProcessError) as err:
+            report += checker_changes(root, pathlib.Path(opts["published_index"]).read_text()) + [""]
+        except (LookupError, subprocess.CalledProcessError, OSError) as err:
             print(f"::error::cannot list checker changes since the published index: {err}")
             summary([f"**Cannot list checker changes since the published index:** {err}"])
             return 2

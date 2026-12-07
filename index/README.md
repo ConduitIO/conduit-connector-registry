@@ -21,15 +21,18 @@ processors (`ai.chunk` and `ai.embed`).
    or removal needs the `registry/allow-unyank` label, an intended tier change the
    `registry/allow-tier-change` label, and in either case a reason plus one body line per waived
    item (`allow-unyank: kafka v0.14.1`, `allow-unyank: kafka *` for a removed file or revocation,
-   `allow-tier-change: elasticsearch`). A label waives nothing the body does not name.
+   `allow-tier-change: elasticsearch`; a processor is `processors/<name>`). A label waives nothing
+   the body does not name, and lines inside HTML comments or code fences do not count.
    A maintainer checks every pinned artifact and sigstore bundle against the GitHub
    release before merging.
 3. After merge, a maintainer dispatches `index-sign` (`.github/workflows/index-sign.yml`). An
    ungated first job verifies the root signatures of the local `index.json` and of the published
    index (`cmd/index-verify`, `index.Verify` with the pinned root key), refuses a local
    `index.version` older than the published one, and runs `check_append_only.py` against both
-   signed payloads. The run summary lists its findings and any change to the checker since the
-   published index. A finding is waived only if the commit that introduced it came from a merged
+   signed payloads. The run summary lists its findings and any change to the checker (`index/ci`,
+   `cmd/index-verify`, `index-sign.yml`, `go.mod`, `go.sum`) since the oldest commit carrying the
+   published payload. The checker reports on itself, so the approver also reads the dispatch
+   SHA's diff since that commit. A finding is waived only if the commit that introduced it came from a merged
    pull request with the matching label and body line. The signing job
    then waits for the `registry-signing` Environment's required reviewer, re-runs the entry
    validation, assembles the payload, root-signs it with the ceremony key, and pushes the signed `index.json`

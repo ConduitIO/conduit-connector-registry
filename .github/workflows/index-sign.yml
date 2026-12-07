@@ -156,7 +156,10 @@ jobs:
   # `allow-tier-change: elasticsearch`); a direct push, the deploy key or an
   # admin bypass cannot waive one, and a lookup failure fails the job. The
   # summary also lists any change to the checker itself (index/ci,
-  # cmd/index-verify, this workflow) since the published index. There are no
+  # cmd/index-verify, this workflow, go.mod, go.sum) since the oldest commit
+  # carrying the published payload. The checker reports on itself, so a
+  # deliberate edit of check_append_only.py can hide from that listing: the
+  # approver also reads the dispatch SHA's diff since the signing commit. There are no
   # dispatch inputs that waive anything.
   append-only:
     runs-on: ubuntu-latest
@@ -179,7 +182,7 @@ jobs:
         run: |
           go run ./cmd/index-verify -in index/index.json -out "$RUNNER_TEMP/signed-base.json" \
             -published-out "$RUNNER_TEMP/published-base.json" \
-            -published-version-out "$RUNNER_TEMP/published-version"
+            -published-index-out "$RUNNER_TEMP/published-index.json"
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
@@ -192,7 +195,7 @@ jobs:
           python index/ci/check_append_only.py \
             --base-json "$RUNNER_TEMP/signed-base.json" \
             --base-json "$RUNNER_TEMP/published-base.json" \
-            --published-version "$(cat "$RUNNER_TEMP/published-version")" \
+            --published-index "$RUNNER_TEMP/published-index.json" \
             --waivers-from-prs
 
   sign:
