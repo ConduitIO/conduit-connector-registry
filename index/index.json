@@ -4848,7 +4848,6 @@
           "expectedOIDCIssuer": "https://token.actions.githubusercontent.com"
         },
         "repository": "https://github.com/conduitio-labs/conduit-connector-redis",
-        "tier": "community",
         "versions": [
           {
             "artifacts": [
@@ -5389,8 +5388,8 @@
       }
     ],
     "index": {
-      "timestamp": "2026-12-07T22:21:16Z",
-      "version": 26
+      "timestamp": "2026-12-09T07:14:14Z",
+      "version": 27
     },
     "processors": [
       {
@@ -5469,7 +5468,7 @@
       "role": "root",
       "keyId": "sha256:d657c2717760931c3771ec151e88fc143642b5c73ce79a3665fbf0f37f009795",
       "algorithm": "ed25519",
-      "signature": "T+Ri1f9dTOhNEdMwn7QZ/swZ80LxhcLb2nGyNfEOJy/OtJAfRZvmUnts/2uRzTbAxij29MChuaXznOmUOvASAA=="
+      "signature": "ciiWCBRD1AxL2n1YKTPq+Kmfs7d3r2mpTKy3sGnhzWtnZg3N9d++gFmzMmRHHJFn/BxoFu6EWQ7kJ9oOvkFSDw=="
     }
   ]
 }
