@@ -2490,10 +2490,10 @@
         "license": "Apache-2.0",
         "name": "mongo",
         "publisher": {
-          "expectedIdentityPattern": "^https://github\\.com/conduitio-labs/conduit-connector-mongo/\\.github/workflows/publish\\.yml@refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "expectedIdentityPattern": "^https://github\\.com/ConduitIO/conduit-connector-mongo/\\.github/workflows/publish\\.yml@refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+$",
           "expectedOIDCIssuer": "https://token.actions.githubusercontent.com"
         },
-        "repository": "https://github.com/conduitio-labs/conduit-connector-mongo",
+        "repository": "https://github.com/ConduitIO/conduit-connector-mongo",
         "tier": "community",
         "versions": [
           {
@@ -2504,10 +2504,10 @@
                 "os": "linux",
                 "sha256": "ea6c11e2d759e5df8cb0ef3e4477de11fd8db6dc79d5b3840dc0abe43ebe307a",
                 "signature": {
-                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-mongo/releases/download/v0.3.1/mongo_v0.3.1_linux_amd64.tar.gz.sigstore.json"
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.3.1/mongo_v0.3.1_linux_amd64.tar.gz.sigstore.json"
                 },
                 "size": 8139126,
-                "url": "https://github.com/conduitio-labs/conduit-connector-mongo/releases/download/v0.3.1/mongo_v0.3.1_linux_amd64.tar.gz"
+                "url": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.3.1/mongo_v0.3.1_linux_amd64.tar.gz"
               },
               {
                 "arch": "arm64",
@@ -2515,10 +2515,10 @@
                 "os": "linux",
                 "sha256": "96d4d6d3038e02f9459014a39fec1d927d6c15c039cee1292272626b01272ef6",
                 "signature": {
-                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-mongo/releases/download/v0.3.1/mongo_v0.3.1_linux_arm64.tar.gz.sigstore.json"
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.3.1/mongo_v0.3.1_linux_arm64.tar.gz.sigstore.json"
                 },
                 "size": 7431258,
-                "url": "https://github.com/conduitio-labs/conduit-connector-mongo/releases/download/v0.3.1/mongo_v0.3.1_linux_arm64.tar.gz"
+                "url": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.3.1/mongo_v0.3.1_linux_arm64.tar.gz"
               },
               {
                 "arch": "amd64",
@@ -2526,10 +2526,10 @@
                 "os": "darwin",
                 "sha256": "75304af3fc70262ddd1230c467e7442b20c52c60baf7ca928b99c9338ce3254b",
                 "signature": {
-                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-mongo/releases/download/v0.3.1/mongo_v0.3.1_darwin_amd64.tar.gz.sigstore.json"
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.3.1/mongo_v0.3.1_darwin_amd64.tar.gz.sigstore.json"
                 },
                 "size": 8336904,
-                "url": "https://github.com/conduitio-labs/conduit-connector-mongo/releases/download/v0.3.1/mongo_v0.3.1_darwin_amd64.tar.gz"
+                "url": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.3.1/mongo_v0.3.1_darwin_amd64.tar.gz"
               },
               {
                 "arch": "arm64",
@@ -2537,21 +2537,82 @@
                 "os": "darwin",
                 "sha256": "7adc37104ffe281879a2137925812e3c05470abb6dedc3f5b871f704dd664240",
                 "signature": {
-                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-mongo/releases/download/v0.3.1/mongo_v0.3.1_darwin_arm64.tar.gz.sigstore.json"
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.3.1/mongo_v0.3.1_darwin_arm64.tar.gz.sigstore.json"
                 },
                 "size": 7798128,
-                "url": "https://github.com/conduitio-labs/conduit-connector-mongo/releases/download/v0.3.1/mongo_v0.3.1_darwin_arm64.tar.gz"
+                "url": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.3.1/mongo_v0.3.1_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": true,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-08T23:19:07Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.3.1/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.3.1",
+            "yanked": {
+              "reason": "Superseded by v0.4.0: the repository moved to ConduitIO and releases are signed from ConduitIO, so the pinned publisher identity no longer matches this version. v0.4.0 also carries data-loss fixes absent here: replace events delivered and the source stopping with a code when the change stream ends or history is lost (conduit-connector-mongo#213), idempotent destination upserts with majority write concern (#215), snapshot paging on (orderingField, _id) (#214). Upgrade to v0.4.0.",
+              "yankedAt": "2026-12-09T00:00:00Z"
+            }
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "561263132cb87881fdccf0ef8d5bc656c45cba759b1a359f4ca83e3b0b89b878",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/mongo_v0.4.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 9877193,
+                "url": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/mongo_v0.4.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "62e1b9bb23d8a4ebf9998cd80a5e220d8841fee7f6339e98d73f8a7cf62e56f0",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/mongo_v0.4.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 8851883,
+                "url": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/mongo_v0.4.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "480b9d85aba084f48da6c6321ab8ad65aa2a0158ef7a37d8bdcfb461efc949a6",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/mongo_v0.4.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 10100362,
+                "url": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/mongo_v0.4.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "fbdfd7ca742929f4466bdc195c135c6d99aff796b78ec287d73a6f78f5705725",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/mongo_v0.4.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 9273708,
+                "url": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/mongo_v0.4.0_darwin_arm64.tar.gz"
               }
             ],
             "deprecated": false,
             "minConduitVersion": "0.15.0",
             "minProtocolVersion": "0.9.0",
-            "releasedAt": "2026-10-08T23:19:07Z",
+            "releasedAt": "2026-12-10T06:10:40Z",
             "slsaProvenance": {
-              "bundleURL": "https://github.com/conduitio-labs/conduit-connector-mongo/releases/download/v0.3.1/multiple.intoto.jsonl",
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/multiple.intoto.jsonl",
               "predicateType": "https://slsa.dev/provenance/v1"
             },
-            "version": "v0.3.1"
+            "version": "v0.4.0"
           }
         ]
       },
@@ -4844,10 +4905,10 @@
         "license": "Apache-2.0",
         "name": "redis",
         "publisher": {
-          "expectedIdentityPattern": "^https://github\\.com/conduitio-labs/conduit-connector-redis/\\.github/workflows/publish\\.yml@refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "expectedIdentityPattern": "^https://github\\.com/ConduitIO/conduit-connector-redis/\\.github/workflows/publish\\.yml@refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+$",
           "expectedOIDCIssuer": "https://token.actions.githubusercontent.com"
         },
-        "repository": "https://github.com/conduitio-labs/conduit-connector-redis",
+        "repository": "https://github.com/ConduitIO/conduit-connector-redis",
         "versions": [
           {
             "artifacts": [
@@ -4857,10 +4918,10 @@
                 "os": "linux",
                 "sha256": "151ac0bc4a2ec935d5122551b4039da18a29484369b3c812a0907242df9d2d37",
                 "signature": {
-                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-redis/releases/download/v0.3.1/redis_v0.3.1_linux_amd64.tar.gz.sigstore.json"
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.3.1/redis_v0.3.1_linux_amd64.tar.gz.sigstore.json"
                 },
                 "size": 6232607,
-                "url": "https://github.com/conduitio-labs/conduit-connector-redis/releases/download/v0.3.1/redis_v0.3.1_linux_amd64.tar.gz"
+                "url": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.3.1/redis_v0.3.1_linux_amd64.tar.gz"
               },
               {
                 "arch": "arm64",
@@ -4868,10 +4929,10 @@
                 "os": "linux",
                 "sha256": "8a36763b5542a3f9672ef75a72d457e20a15aea381b64548db0c50411769e2cc",
                 "signature": {
-                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-redis/releases/download/v0.3.1/redis_v0.3.1_linux_arm64.tar.gz.sigstore.json"
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.3.1/redis_v0.3.1_linux_arm64.tar.gz.sigstore.json"
                 },
                 "size": 5694381,
-                "url": "https://github.com/conduitio-labs/conduit-connector-redis/releases/download/v0.3.1/redis_v0.3.1_linux_arm64.tar.gz"
+                "url": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.3.1/redis_v0.3.1_linux_arm64.tar.gz"
               },
               {
                 "arch": "amd64",
@@ -4879,10 +4940,10 @@
                 "os": "darwin",
                 "sha256": "8f8e6e920b70522df4fc066527c82d232099c6d0240a322f545f6066e7fc9e30",
                 "signature": {
-                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-redis/releases/download/v0.3.1/redis_v0.3.1_darwin_amd64.tar.gz.sigstore.json"
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.3.1/redis_v0.3.1_darwin_amd64.tar.gz.sigstore.json"
                 },
                 "size": 6392211,
-                "url": "https://github.com/conduitio-labs/conduit-connector-redis/releases/download/v0.3.1/redis_v0.3.1_darwin_amd64.tar.gz"
+                "url": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.3.1/redis_v0.3.1_darwin_amd64.tar.gz"
               },
               {
                 "arch": "arm64",
@@ -4890,21 +4951,82 @@
                 "os": "darwin",
                 "sha256": "3574ed05e28b230ae29a368926295156a6df6029bbc24d0508422b7b990ac17c",
                 "signature": {
-                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-redis/releases/download/v0.3.1/redis_v0.3.1_darwin_arm64.tar.gz.sigstore.json"
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.3.1/redis_v0.3.1_darwin_arm64.tar.gz.sigstore.json"
                 },
                 "size": 5981677,
-                "url": "https://github.com/conduitio-labs/conduit-connector-redis/releases/download/v0.3.1/redis_v0.3.1_darwin_arm64.tar.gz"
+                "url": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.3.1/redis_v0.3.1_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": true,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-10-08T22:32:58Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.3.1/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.3.1",
+            "yanked": {
+              "reason": "Superseded by v0.4.0: the repository moved to ConduitIO and releases are signed from ConduitIO, so the pinned publisher identity no longer matches this version. v0.4.0 also carries data-loss fixes absent here: the source fails closed when stream entries are removed or the stream behind the position is replaced (conduit-connector-redis#203, #204), stream values are written exactly or the record is refused (#205), pub/sub mode is refused unless message loss is accepted (#202). Upgrade to v0.4.0.",
+              "yankedAt": "2026-12-09T00:00:00Z"
+            }
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "592c5240acf2af857cf9242a86b418113215d849d3d19dfeca895b955499356d",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/redis_v0.4.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 7807368,
+                "url": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/redis_v0.4.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "3ed72893a5d30f32141c020a6979dc04a1d37c5151449eab700685498a3b7a13",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/redis_v0.4.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 7015344,
+                "url": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/redis_v0.4.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "562f5b384413f5fe82764edb5e5ac48525158e1d299b1d910838d62a932375d9",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/redis_v0.4.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 7992733,
+                "url": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/redis_v0.4.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "8474ac9a455ddb128ad15dcea2468aedb931bab3be4f2add571002f6c860d3f7",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/redis_v0.4.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 7364069,
+                "url": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/redis_v0.4.0_darwin_arm64.tar.gz"
               }
             ],
             "deprecated": false,
             "minConduitVersion": "0.15.0",
             "minProtocolVersion": "0.9.0",
-            "releasedAt": "2026-10-08T22:32:58Z",
+            "releasedAt": "2026-12-10T05:38:08Z",
             "slsaProvenance": {
-              "bundleURL": "https://github.com/conduitio-labs/conduit-connector-redis/releases/download/v0.3.1/multiple.intoto.jsonl",
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/multiple.intoto.jsonl",
               "predicateType": "https://slsa.dev/provenance/v1"
             },
-            "version": "v0.3.1"
+            "version": "v0.4.0"
           }
         ]
       },
@@ -5388,8 +5510,8 @@
       }
     ],
     "index": {
-      "timestamp": "2026-12-09T07:14:14Z",
-      "version": 27
+      "timestamp": "2026-12-10T09:02:35Z",
+      "version": 28
     },
     "processors": [
       {
@@ -5468,7 +5590,7 @@
       "role": "root",
       "keyId": "sha256:d657c2717760931c3771ec151e88fc143642b5c73ce79a3665fbf0f37f009795",
       "algorithm": "ed25519",
-      "signature": "ciiWCBRD1AxL2n1YKTPq+Kmfs7d3r2mpTKy3sGnhzWtnZg3N9d++gFmzMmRHHJFn/BxoFu6EWQ7kJ9oOvkFSDw=="
+      "signature": "m9a5U1nV7E/DAOJ97hAj1b30y/unuovgiNbrfW+1IvCPsTMIUBGgkX7VGYgRuKBpFD/CSnDv/5zxHaWAzxECCg=="
     }
   ]
 }
