@@ -67,6 +67,63 @@
         "reason": "Superseded by v0.4.0: the repository moved to ConduitIO and releases are signed from ConduitIO, so the pinned publisher identity no longer matches this version. v0.4.0 also carries data-loss fixes absent here: the source fails closed when stream entries are removed or the stream behind the position is replaced (conduit-connector-redis#203, #204), stream values are written exactly or the record is refused (#205), pub/sub mode is refused unless message loss is accepted (#202). Upgrade to v0.4.0.",
         "yankedAt": "2026-12-09T00:00:00Z"
       }
+    },
+    {
+      "version": "v0.4.0",
+      "releasedAt": "2026-12-10T05:38:08Z",
+      "minConduitVersion": "0.15.0",
+      "minProtocolVersion": "0.9.0",
+      "artifacts": [
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/redis_v0.4.0_linux_amd64.tar.gz",
+          "sha256": "592c5240acf2af857cf9242a86b418113215d849d3d19dfeca895b955499356d",
+          "size": 7807368,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/redis_v0.4.0_linux_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/redis_v0.4.0_linux_arm64.tar.gz",
+          "sha256": "3ed72893a5d30f32141c020a6979dc04a1d37c5151449eab700685498a3b7a13",
+          "size": 7015344,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/redis_v0.4.0_linux_arm64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/redis_v0.4.0_darwin_amd64.tar.gz",
+          "sha256": "562f5b384413f5fe82764edb5e5ac48525158e1d299b1d910838d62a932375d9",
+          "size": 7992733,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/redis_v0.4.0_darwin_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/redis_v0.4.0_darwin_arm64.tar.gz",
+          "sha256": "8474ac9a455ddb128ad15dcea2468aedb931bab3be4f2add571002f6c860d3f7",
+          "size": 7364069,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/redis_v0.4.0_darwin_arm64.tar.gz.sigstore.json"
+          }
+        }
+      ],
+      "slsaProvenance": {
+        "bundleURL": "https://github.com/ConduitIO/conduit-connector-redis/releases/download/v0.4.0/multiple.intoto.jsonl",
+        "predicateType": "https://slsa.dev/provenance/v1"
+      },
+      "deprecated": false
     }
   ]
 }

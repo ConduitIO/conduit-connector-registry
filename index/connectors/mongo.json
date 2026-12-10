@@ -68,6 +68,63 @@
         "reason": "Superseded by v0.4.0: the repository moved to ConduitIO and releases are signed from ConduitIO, so the pinned publisher identity no longer matches this version. v0.4.0 also carries data-loss fixes absent here: replace events delivered and the source stopping with a code when the change stream ends or history is lost (conduit-connector-mongo#213), idempotent destination upserts with majority write concern (#215), snapshot paging on (orderingField, _id) (#214). Upgrade to v0.4.0.",
         "yankedAt": "2026-12-09T00:00:00Z"
       }
+    },
+    {
+      "version": "v0.4.0",
+      "releasedAt": "2026-12-10T06:10:40Z",
+      "minConduitVersion": "0.15.0",
+      "minProtocolVersion": "0.9.0",
+      "artifacts": [
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/mongo_v0.4.0_linux_amd64.tar.gz",
+          "sha256": "561263132cb87881fdccf0ef8d5bc656c45cba759b1a359f4ca83e3b0b89b878",
+          "size": 9877193,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/mongo_v0.4.0_linux_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/mongo_v0.4.0_linux_arm64.tar.gz",
+          "sha256": "62e1b9bb23d8a4ebf9998cd80a5e220d8841fee7f6339e98d73f8a7cf62e56f0",
+          "size": 8851883,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/mongo_v0.4.0_linux_arm64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/mongo_v0.4.0_darwin_amd64.tar.gz",
+          "sha256": "480b9d85aba084f48da6c6321ab8ad65aa2a0158ef7a37d8bdcfb461efc949a6",
+          "size": 10100362,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/mongo_v0.4.0_darwin_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/mongo_v0.4.0_darwin_arm64.tar.gz",
+          "sha256": "fbdfd7ca742929f4466bdc195c135c6d99aff796b78ec287d73a6f78f5705725",
+          "size": 9273708,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/mongo_v0.4.0_darwin_arm64.tar.gz.sigstore.json"
+          }
+        }
+      ],
+      "slsaProvenance": {
+        "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.0/multiple.intoto.jsonl",
+        "predicateType": "https://slsa.dev/provenance/v1"
+      },
+      "deprecated": false
     }
   ]
 }
