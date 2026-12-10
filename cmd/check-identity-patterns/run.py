@@ -39,6 +39,7 @@ def check_ref(ref, neg_dir):
         for cmd in (
             ["go", "mod", "init", "checkpatterns"],
             ["go", "get", f"github.com/conduitio/conduit@{ref}"],
+            ["go", "mod", "tidy"],
             ["go", "build", "-o", "chk", "./cmd/check-identity-patterns"],
         ):
             p = run(cmd, tmp)
