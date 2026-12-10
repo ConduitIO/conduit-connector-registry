@@ -22,4 +22,5 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: 'go.mod'
-      - run: cmd/check-identity-patterns/run.sh
+      - run: python3 cmd/check-identity-patterns/test_run.py
+      - run: python3 cmd/check-identity-patterns/run.py

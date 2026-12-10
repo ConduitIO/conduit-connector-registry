@@ -50,16 +50,19 @@ func main() {
 		if err == nil {
 			err = json.Unmarshal(b, &e)
 		}
-		if err == nil {
-			err = trust.ValidateIdentityPattern(e.Publisher.ExpectedIdentityPattern)
-		}
 		if err != nil {
+			fmt.Printf("::error::%s: unreadable entry: %v\n", f, err)
+			os.Exit(1)
+		}
+		if err := trust.ValidateIdentityPattern(e.Publisher.ExpectedIdentityPattern); err != nil {
 			fmt.Printf("::error::%s: %v\n", f, err)
 			failed++
 		}
 	}
 	if failed > 0 {
-		os.Exit(1)
+		// Exit 3 means "a pattern was rejected by ValidateIdentityPattern", distinct
+		// from 1 (could not run), so a driver can tell rejection from breakage.
+		os.Exit(3)
 	}
 	fmt.Printf("%d identity patterns pass trust.ValidateIdentityPattern\n", len(files))
 }
