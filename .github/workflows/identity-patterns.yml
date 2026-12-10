@@ -1,0 +1,26 @@
+name: identity-patterns
+
+# Every publisher.expectedIdentityPattern must pass conduit's own
+# trust.ValidateIdentityPattern, on each conduit version listed in
+# cmd/check-identity-patterns/conduit-refs.txt (latest release plus main). The
+# Python validator cannot replace it: an alternation passed it and failed the
+# client's check, which would have made every install of two connectors fail
+# closed. No paths filter, so the job reports on every pull request.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  identity-patterns:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: 'go.mod'
+      - run: python3 cmd/check-identity-patterns/test_run.py
+      - run: python3 cmd/check-identity-patterns/run.py
