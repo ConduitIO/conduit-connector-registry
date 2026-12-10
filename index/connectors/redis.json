@@ -64,7 +64,7 @@
       },
       "deprecated": true,
       "yanked": {
-        "reason": "Superseded by v0.3.2: the repository moved to ConduitIO and releases are signed from ConduitIO, so the pinned publisher identity no longer matches this version. v0.3.2 also carries data-loss fixes absent here: the source fails closed when stream entries are removed or the stream behind the position is replaced (conduit-connector-redis#203, #204), stream values are written exactly or the record is refused (#205), pub/sub mode is refused unless message loss is accepted (#202). Upgrade to v0.3.2.",
+        "reason": "Superseded by v0.4.0: the repository moved to ConduitIO and releases are signed from ConduitIO, so the pinned publisher identity no longer matches this version. v0.4.0 also carries data-loss fixes absent here: the source fails closed when stream entries are removed or the stream behind the position is replaced (conduit-connector-redis#203, #204), stream values are written exactly or the record is refused (#205), pub/sub mode is refused unless message loss is accepted (#202). Upgrade to v0.4.0.",
         "yankedAt": "2026-12-09T00:00:00Z"
       }
     }
