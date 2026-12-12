@@ -119,6 +119,63 @@
         "predicateType": "https://slsa.dev/provenance/v1"
       },
       "deprecated": false
+    },
+    {
+      "version": "v0.2.0",
+      "releasedAt": "2026-12-12T03:18:37.133218211Z",
+      "minConduitVersion": "0.15.0",
+      "minProtocolVersion": "0.9.0",
+      "artifacts": [
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-pgvector/releases/download/v0.2.0/pgvector_v0.2.0_linux_amd64.tar.gz",
+          "sha256": "1814387b02f31f60dc62100a86efc077154a18a997e1b99f8d7171f18c33edfc",
+          "size": 9224775,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-pgvector/releases/download/v0.2.0/pgvector_v0.2.0_linux_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-pgvector/releases/download/v0.2.0/pgvector_v0.2.0_linux_arm64.tar.gz",
+          "sha256": "5d2ee7fceafc7a72718bc354e8f2b41ed076b7f55f1a73e0d5538966f07eeea7",
+          "size": 8275933,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-pgvector/releases/download/v0.2.0/pgvector_v0.2.0_linux_arm64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-pgvector/releases/download/v0.2.0/pgvector_v0.2.0_darwin_amd64.tar.gz",
+          "sha256": "f3245af4c575d1ef96fefa4cc594b462706450bf76f1ab0fb826580b3d8289eb",
+          "size": 9444486,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-pgvector/releases/download/v0.2.0/pgvector_v0.2.0_darwin_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-pgvector/releases/download/v0.2.0/pgvector_v0.2.0_darwin_arm64.tar.gz",
+          "sha256": "af60276c5bef063471d6ef718f15170fd9c72d9a0fc9f285c81299926d5c8792",
+          "size": 8690138,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-pgvector/releases/download/v0.2.0/pgvector_v0.2.0_darwin_arm64.tar.gz.sigstore.json"
+          }
+        }
+      ],
+      "slsaProvenance": {
+        "bundleURL": "https://github.com/ConduitIO/conduit-connector-pgvector/releases/download/v0.2.0/multiple.intoto.jsonl",
+        "predicateType": "https://slsa.dev/provenance/v1"
+      },
+      "deprecated": false
     }
   ]
 }
