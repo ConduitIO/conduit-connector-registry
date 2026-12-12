@@ -9,6 +9,28 @@
   },
   "versions": [
     {
+      "version": "0.2.0",
+      "releasedAt": "2026-12-12T03:17:46Z",
+      "minConduitVersion": "0.20.0",
+      "minProtocolVersion": "0.14.0",
+      "artifact": {
+        "os": "wasip1",
+        "arch": "wasm",
+        "kind": "wasm-processor",
+        "url": "https://github.com/ConduitIO/conduit-processor-ai/releases/download/v0.2.0/conduit-processor-ai-embed_0.2.0_wasip1_wasm.tar.gz",
+        "sha256": "ee7c7460ece574c63ff08f71ab4a09cde21823f57d3c29a0dafb61533919f06e",
+        "size": 5301712,
+        "signature": {
+          "bundleURL": "https://github.com/ConduitIO/conduit-processor-ai/releases/download/v0.2.0/conduit-processor-ai-embed_0.2.0_wasip1_wasm.tar.gz.sigstore.json"
+        }
+      },
+      "slsaProvenance": {
+        "bundleURL": "https://github.com/ConduitIO/conduit-processor-ai/releases/download/v0.2.0/multiple.intoto.jsonl",
+        "predicateType": "https://slsa.dev/provenance/v0.2"
+      },
+      "deprecated": false
+    },
+    {
       "version": "0.1.0",
       "releasedAt": "2026-08-02T00:13:09Z",
       "minConduitVersion": "0.20.0",
