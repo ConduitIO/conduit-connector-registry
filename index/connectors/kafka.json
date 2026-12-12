@@ -708,7 +708,11 @@
     "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.20.0/multiple.intoto.jsonl",
     "predicateType": "https://slsa.dev/provenance/v1"
    },
-   "deprecated": false
+   "deprecated": true,
+   "yanked": {
+    "reason": "Superseded by v0.21.0: outside mirror mode the destination silently dropped every Kafka header (conduit-connector-kafka#380); v0.21.0 writes headers and fails closed on conflicting header metadata. Upgrade to v0.21.0.",
+    "yankedAt": "2026-12-12T00:00:00Z"
+   }
   },
   {
    "version": "v0.21.0",
