@@ -19,6 +19,11 @@ name: index-schema
 # `registry/allow-tier-change` labels are the opt-ins for an intended un-yank or
 # removal and an intended tier change, and `registry/allow-checker-change` for
 # a change to the checker itself (the base's copy of the checker judges it).
+# A push to main carries no labels, so there the checker runs with
+# --waivers-from-prs: a waivable finding passes only when the commit that made
+# it belongs to a merged pull request carrying the label and the body line,
+# the same proof index-sign.yml requires. A direct push has no such pull
+# request and fails.
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled, edited]
@@ -27,6 +32,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read   # on a push, commits/{sha}/pulls finds the merged PR behind a waived change
 
 jobs:
   validate:
@@ -79,6 +85,7 @@ jobs:
           # waived.
           INDEX_ALLOW_CHECKER_CHANGE: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'registry/allow-checker-change') }}
           GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
         # The checker that judges a change to the checker must not be the
         # changed one. This step replaces the whole of index/ci with the base
         # revision's copy (not just the one file: any other file in that
@@ -98,7 +105,14 @@ jobs:
           git cat-file -e "$BASE_SHA:index/ci/check_append_only.py"
           rm -rf index/ci
           git checkout "$BASE_SHA" -- index/ci
-          python3 -I index/ci/check_append_only.py "$BASE_SHA"
+          if [ "${EVENT_NAME:-}" = push ]; then
+            # No labels on a push: prove each waiver from the merged pull
+            # request that introduced it (commits/{sha}/pulls). Without this
+            # every waived change merged to main turned this job red.
+            python3 -I index/ci/check_append_only.py "$BASE_SHA" --waivers-from-prs
+          else
+            python3 -I index/ci/check_append_only.py "$BASE_SHA"
+          fi
 
       # The steps below test and run the head's own validators, so they need the
       # head's index/ci back. They run after the base checker on purpose.
