@@ -989,6 +989,35 @@ class TrustedCheckerIsolationTest(TrustedCheckerTest):
         self.assertIsNotNone(m)
         return textwrap.dedent(m.group(1))
 
+    def run_checker_change_step(self, event_name):
+        # The head changes a checker file. With no token nothing can be proven
+        # either way; the message says which waiver path the step took.
+        (self.root / "index" / "ci" / "notes.txt").write_text("checker change\n")
+        self.git("add", "-A")
+        self.commit("change the checker")
+        env = {**os.environ, "BASE_SHA": self.base, "RUNNER_TEMP": str(self.root.parent), "INDEX_ALLOW_UNYANK": "",
+               "INDEX_ALLOW_TIER_CHANGE": "", "INDEX_ALLOW_CHECKER_CHANGE": "", "INDEX_PR_BODY": ""}
+        for k in ("GITHUB_STEP_SUMMARY", "GH_TOKEN", "GITHUB_REPOSITORY", "EVENT_NAME"):
+            env.pop(k, None)
+        if event_name is not None:
+            env["EVENT_NAME"] = event_name
+        return subprocess.run(["bash", "-c", self.pr_step()], cwd=self.root, env=env, capture_output=True, text=True)
+
+    def test_push_proves_waivers_from_the_merged_pull_request(self):
+        # A push carries no labels, so the step must ask the merged pull
+        # request (--waivers-from-prs) instead of reading label variables that
+        # are always false there; without it every waived merge turned main red.
+        p = self.run_checker_change_step("push")
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("index/ci/notes.txt: the checker changed", p.stdout)
+        self.assertIn("no pull request can be checked", p.stdout)
+
+    def test_pull_request_reads_the_label_and_body(self):
+        p = self.run_checker_change_step("pull_request")
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("index/ci/notes.txt: the checker changed", p.stdout)
+        self.assertNotIn("no pull request can be checked", p.stdout)
+
     def test_pr_time_checker_is_not_shadowed_by_a_planted_module(self):
         # The head un-yanks kafka AND adds index/ci/json.py that makes any
         # python run in that directory exit 0 with a marker. The base's checker
