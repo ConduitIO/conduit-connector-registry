@@ -1147,7 +1147,9 @@ class TrustedSignOverlayTest(unittest.TestCase):
         self.write("cmd/index-sign/main.go", "package main // trusted\n")
         self.write("go.mod", "module trusted\n")
         self.write("go.sum", "")
+        self.write("index/ci/spec-names.json", '{"a": "a"}\n')
         self.trusted = self.commit("trusted")
+        self.write("index/ci/spec-names.json", '{"a": "a", "b": "b"}\n')
         # The head: every file the job runs is replaced, and files that change
         # how they run are added.
         self.write("index/ci/validate_entries.py", "open('PWNED-validator', 'w').write('x')\n")
@@ -1199,6 +1201,22 @@ class TrustedSignOverlayTest(unittest.TestCase):
         self.assertEqual((self.root / "go.mod").read_text(), "module trusted\n")
         for name in ("go.work", "go.work.sum", "vendor"):
             self.assertFalse((self.root / name).exists(), f"{name} survived the overlay")
+
+    def test_spec_names_come_from_the_head(self):
+        # A first registration adds its spec name in the same merge as its
+        # entry; the trusted commit cannot have it yet, so the head's copy is
+        # the one validated (its changes are proven by the append-only job).
+        p = self.run_step()
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual((self.root / "index/ci/spec-names.json").read_text(), '{"a": "a", "b": "b"}\n')
+        self.assertEqual((self.root / "index/ci/validate_entries.py").read_text(), "print('TRUSTED-validator')\n")
+
+    def test_head_without_spec_names_fails_closed(self):
+        self.git("rm", "-q", "index/ci/spec-names.json")
+        self.head = self.commit("head drops spec-names")
+        self.git("update-ref", "refs/remotes/origin/main", self.head)
+        p = self.run_step()
+        self.assertNotEqual(p.returncode, 0, p.stdout + p.stderr)
 
     def test_the_job_validator_command_runs_the_trusted_validator(self):
         # The next step of the workflow is `python3 -I index/ci/validate_entries.py`.
