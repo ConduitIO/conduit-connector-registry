@@ -29,5 +29,6 @@
     "specSource": "spec.go"
   },
   "s3": "s3",
-  "sqs": "sqs"
+  "sqs": "sqs",
+  "syslog": "syslog"
 }
