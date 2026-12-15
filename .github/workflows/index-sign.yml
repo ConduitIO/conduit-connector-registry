@@ -371,6 +371,16 @@ jobs:
           done
           rm -rf index/ci cmd/index-sign go.work go.work.sum vendor
           git restore --source="$TRUSTED" --worktree -- index/ci cmd/index-sign go.mod go.sum
+          # spec-names.json is data the validator reads, not code it runs. Taken
+          # from the trusted commit, a connector's first registration could never
+          # be signed: its spec name only reaches a signing commit through a
+          # signature that needs it. The head's copy is safe to use because the
+          # append-only job (this job needs it) already required every change to
+          # index/ci since the signing commit to come from a merged pull request
+          # carrying registry/allow-checker-change and the body line. Fails closed
+          # when the head has no such file.
+          git restore --source=HEAD --worktree -- index/ci/spec-names.json
+          echo "spec-names.json taken from the head (changes proven by append-only)"
           echo "validator, index-sign, go.mod and go.sum taken from ${TRUSTED:0:12}"
           echo "## Trusted signer" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
           echo "validator, index-sign, go.mod and go.sum taken from ${TRUSTED:0:12}" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
