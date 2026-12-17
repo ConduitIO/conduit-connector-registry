@@ -518,6 +518,63 @@
         "predicateType": "https://slsa.dev/provenance/v1"
       },
       "deprecated": false
+    },
+    {
+      "version": "v0.17.0",
+      "releasedAt": "2026-12-17T18:24:15.99666624Z",
+      "minConduitVersion": "0.15.0",
+      "minProtocolVersion": "0.9.0",
+      "artifacts": [
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.17.0/s3_v0.17.0_linux_amd64.tar.gz",
+          "sha256": "7dfc2eb6b9782188e2b2c183095abf9116f7c9ea42ea5b5473ceebd38b4f7a99",
+          "size": 17542421,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.17.0/s3_v0.17.0_linux_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.17.0/s3_v0.17.0_linux_arm64.tar.gz",
+          "sha256": "bfc1cfd32a64e612eddcb595a69b676edbdc2826d5ba942c2c81f9b82f324012",
+          "size": 15268316,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.17.0/s3_v0.17.0_linux_arm64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.17.0/s3_v0.17.0_darwin_amd64.tar.gz",
+          "sha256": "c32d1ecabf55015ca06fa881ad2616cab0d0f6f7cafb4511d058a3dcb0edd972",
+          "size": 17969598,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.17.0/s3_v0.17.0_darwin_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.17.0/s3_v0.17.0_darwin_arm64.tar.gz",
+          "sha256": "acf7da388cb44f6a71030c89a71dd26302494e7b36f28af66e237cea5266b559",
+          "size": 16131528,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.17.0/s3_v0.17.0_darwin_arm64.tar.gz.sigstore.json"
+          }
+        }
+      ],
+      "slsaProvenance": {
+        "bundleURL": "https://github.com/ConduitIO/conduit-connector-s3/releases/download/v0.17.0/multiple.intoto.jsonl",
+        "predicateType": "https://slsa.dev/provenance/v1"
+      },
+      "deprecated": false
     }
   ]
 }
