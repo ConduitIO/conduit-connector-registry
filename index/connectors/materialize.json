@@ -64,6 +64,63 @@
         "predicateType": "https://slsa.dev/provenance/v1"
       },
       "deprecated": false
+    },
+    {
+      "version": "v0.3.2",
+      "releasedAt": "2026-12-18T04:08:37Z",
+      "minConduitVersion": "0.15.0",
+      "minProtocolVersion": "0.9.0",
+      "artifacts": [
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/materialize_v0.3.2_linux_amd64.tar.gz",
+          "sha256": "41161b8ee9b0b44634c91ab7455769b05963cb1969f6587e1318c6c054b7c181",
+          "size": 8515155,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/materialize_v0.3.2_linux_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/materialize_v0.3.2_linux_arm64.tar.gz",
+          "sha256": "bdf546a9af1cbbdb133180cf97cc2555832a757e8d840e832b3abbad0d038f4a",
+          "size": 7637298,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/materialize_v0.3.2_linux_arm64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/materialize_v0.3.2_darwin_amd64.tar.gz",
+          "sha256": "ed12e6cce55d961310357e2339fc78d1be6b03a276119ed110f03cc5c58e4ccf",
+          "size": 8711721,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/materialize_v0.3.2_darwin_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/materialize_v0.3.2_darwin_arm64.tar.gz",
+          "sha256": "0cbe61aa64e0705b372a82b789f15c3a570d8fef63667cdc3d779468c21da0e5",
+          "size": 8007706,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/materialize_v0.3.2_darwin_arm64.tar.gz.sigstore.json"
+          }
+        }
+      ],
+      "slsaProvenance": {
+        "bundleURL": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/multiple.intoto.jsonl",
+        "predicateType": "https://slsa.dev/provenance/v1"
+      },
+      "deprecated": false
     }
   ]
 }
