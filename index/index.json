@@ -67,6 +67,63 @@
               "predicateType": "https://slsa.dev/provenance/v1"
             },
             "version": "v0.1.2"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "97bf345d55d333f462dc145506c7974cb77bb0609d4ef558c7664d0bd552966d",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-activemq-artemis/releases/download/v0.1.3/activemq-artemis_v0.1.3_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 7655250,
+                "url": "https://github.com/conduitio-labs/conduit-connector-activemq-artemis/releases/download/v0.1.3/activemq-artemis_v0.1.3_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "fd31f2254221f6210f7d438a31274d70c28401cd0ceaf7f4a2cdc30f89df3413",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-activemq-artemis/releases/download/v0.1.3/activemq-artemis_v0.1.3_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 6884158,
+                "url": "https://github.com/conduitio-labs/conduit-connector-activemq-artemis/releases/download/v0.1.3/activemq-artemis_v0.1.3_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "1d8be34cd4d5039f2e1ed5b8b1ceaf7d4e584656499e7257a116fd5bf77dc43f",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-activemq-artemis/releases/download/v0.1.3/activemq-artemis_v0.1.3_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 7832695,
+                "url": "https://github.com/conduitio-labs/conduit-connector-activemq-artemis/releases/download/v0.1.3/activemq-artemis_v0.1.3_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "9021533e41ddf12cb72a135c91c52b14151d8e3de61b02c990a3597b564510ed",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-activemq-artemis/releases/download/v0.1.3/activemq-artemis_v0.1.3_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 7217989,
+                "url": "https://github.com/conduitio-labs/conduit-connector-activemq-artemis/releases/download/v0.1.3/activemq-artemis_v0.1.3_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-12-18T04:08:25Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/conduitio-labs/conduit-connector-activemq-artemis/releases/download/v0.1.3/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.1.3"
           }
         ]
       },
@@ -2365,6 +2422,63 @@
               "predicateType": "https://slsa.dev/provenance/v1"
             },
             "version": "v0.2.1"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "aad12c9b3df1273d507b752609f3675215e046b1d521d928e305728c6679d010",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/kinesis_v0.2.2_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 10090685,
+                "url": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/kinesis_v0.2.2_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "00423a6df3fe4a41f2f9103dd6288018ce6bb12ff475902e752708c54944f3a3",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/kinesis_v0.2.2_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 9052359,
+                "url": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/kinesis_v0.2.2_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "00f2a69a3985a4acc4455b52d869a4f1a1331e4ea70a14e508746340188c12bf",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/kinesis_v0.2.2_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 10332315,
+                "url": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/kinesis_v0.2.2_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "574e5b952d19e985d8593916a3e9deea75a222fe36d496bb7c99b004f0e00e71",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/kinesis_v0.2.2_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 9509765,
+                "url": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/kinesis_v0.2.2_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-12-18T04:08:30Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.2.2"
           }
         ]
       },
@@ -2839,6 +2953,63 @@
               "predicateType": "https://slsa.dev/provenance/v1"
             },
             "version": "v0.3.1"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "41161b8ee9b0b44634c91ab7455769b05963cb1969f6587e1318c6c054b7c181",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/materialize_v0.3.2_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 8515155,
+                "url": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/materialize_v0.3.2_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "bdf546a9af1cbbdb133180cf97cc2555832a757e8d840e832b3abbad0d038f4a",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/materialize_v0.3.2_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 7637298,
+                "url": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/materialize_v0.3.2_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "ed12e6cce55d961310357e2339fc78d1be6b03a276119ed110f03cc5c58e4ccf",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/materialize_v0.3.2_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 8711721,
+                "url": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/materialize_v0.3.2_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "0cbe61aa64e0705b372a82b789f15c3a570d8fef63667cdc3d779468c21da0e5",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/materialize_v0.3.2_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 8007706,
+                "url": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/materialize_v0.3.2_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-12-18T04:08:37Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/conduitio-labs/conduit-connector-materialize/releases/download/v0.3.2/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.3.2"
           }
         ]
       },
@@ -5413,6 +5584,63 @@
               "predicateType": "https://slsa.dev/provenance/v1"
             },
             "version": "v0.1.1"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "fdeb95bdcb651114ed2a8fd6378e8dc7ee4eddf6d76fe28c4e0e728a0102dc78",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.2/pulsar_v0.1.2_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 10415097,
+                "url": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.2/pulsar_v0.1.2_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "e656132bb2d9170e71338b10076362d796edd1ead6c6625e00ba07a60f5c9ab4",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.2/pulsar_v0.1.2_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 9335522,
+                "url": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.2/pulsar_v0.1.2_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "5a82af452f50b8a1d8102cbd8500d88af13918acccb136f8d58932f604e94d66",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.2/pulsar_v0.1.2_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 10640288,
+                "url": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.2/pulsar_v0.1.2_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "dd3c19432c36322d74fc39786aad335afdcd2e86ee9002886a0a2069f2583cab",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.2/pulsar_v0.1.2_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 9777719,
+                "url": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.2/pulsar_v0.1.2_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-12-18T04:08:37Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.2/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.1.2"
           }
         ]
       },
@@ -5482,6 +5710,63 @@
               "predicateType": "https://slsa.dev/provenance/v1"
             },
             "version": "v0.4.1"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "924d6ccd7bc61490196364300038b9ed5b0ac5a6ca956ca038f1d3eada86ff00",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.2/rabbitmq_v0.4.2_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 7753596,
+                "url": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.2/rabbitmq_v0.4.2_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "1f550570fafbcb328dfe96754a8bede434bbf0586cd33a54a6eb0bab06090da8",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.2/rabbitmq_v0.4.2_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 6970185,
+                "url": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.2/rabbitmq_v0.4.2_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "38aa84d5d042529a045fe3ada01e412edd65c04b4ee647779899f7c4f4e52733",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.2/rabbitmq_v0.4.2_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 7935832,
+                "url": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.2/rabbitmq_v0.4.2_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "b8fda4ad433af55302f97ce006e29b9fcb74244a6401f3913ea53177c1cb1b28",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.2/rabbitmq_v0.4.2_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 7312221,
+                "url": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.2/rabbitmq_v0.4.2_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-12-18T04:08:44Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.2/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.4.2"
           }
         ]
       },
@@ -6260,6 +6545,63 @@
               "predicateType": "https://slsa.dev/provenance/v1"
             },
             "version": "v0.3.1"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "5359fddc0309a50fd184f7d6f87ee060694b104331e28f6d1d7b1e9b25ff22a0",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/sqs_v0.3.2_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 9907994,
+                "url": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/sqs_v0.3.2_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "6b72de8e5ffd395d91c9f45c8ff64320bf08d4097745b7967701238f575b6d76",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/sqs_v0.3.2_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 8889105,
+                "url": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/sqs_v0.3.2_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "626bcacbdd20c931873821aeb8c8ae45520958752662d1d112bd312346e09365",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/sqs_v0.3.2_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 10139024,
+                "url": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/sqs_v0.3.2_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "d8bfbaf8ca02848bede54418bc7f522635d1c9471352307165f66826c78f6d66",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/sqs_v0.3.2_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 9326294,
+                "url": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/sqs_v0.3.2_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-12-18T04:08:54Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.3.2"
           }
         ]
       },
@@ -6389,8 +6731,8 @@
       }
     ],
     "index": {
-      "timestamp": "2026-12-17T21:26:57Z",
-      "version": 34
+      "timestamp": "2026-12-18T04:28:20Z",
+      "version": 35
     },
     "processors": [
       {
@@ -6581,7 +6923,7 @@
       "role": "root",
       "keyId": "sha256:d657c2717760931c3771ec151e88fc143642b5c73ce79a3665fbf0f37f009795",
       "algorithm": "ed25519",
-      "signature": "Udt6HB/cUO8CTk1y7T7KJF6dQyrdPDwP2JzIQtzCKLs5510tFPFsiTRAF9xcIRTXz6LoBf/W93kcd1Z1bvw7Cw=="
+      "signature": "UMOha8jPIXU58Z6cXSgD+bVrO9iAL9UYA646HX0lh4rj99lpad53OrPqlS6nFk9IY8lSdGO+V34jp9zJ+/dMDw=="
     }
   ]
 }
