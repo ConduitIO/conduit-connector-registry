@@ -64,6 +64,63 @@
         "predicateType": "https://slsa.dev/provenance/v1"
       },
       "deprecated": false
+    },
+    {
+      "version": "v0.3.2",
+      "releasedAt": "2026-12-18T04:08:54Z",
+      "minConduitVersion": "0.15.0",
+      "minProtocolVersion": "0.9.0",
+      "artifacts": [
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/sqs_v0.3.2_linux_amd64.tar.gz",
+          "sha256": "5359fddc0309a50fd184f7d6f87ee060694b104331e28f6d1d7b1e9b25ff22a0",
+          "size": 9907994,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/sqs_v0.3.2_linux_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/sqs_v0.3.2_linux_arm64.tar.gz",
+          "sha256": "6b72de8e5ffd395d91c9f45c8ff64320bf08d4097745b7967701238f575b6d76",
+          "size": 8889105,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/sqs_v0.3.2_linux_arm64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/sqs_v0.3.2_darwin_amd64.tar.gz",
+          "sha256": "626bcacbdd20c931873821aeb8c8ae45520958752662d1d112bd312346e09365",
+          "size": 10139024,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/sqs_v0.3.2_darwin_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/sqs_v0.3.2_darwin_arm64.tar.gz",
+          "sha256": "d8bfbaf8ca02848bede54418bc7f522635d1c9471352307165f66826c78f6d66",
+          "size": 9326294,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/sqs_v0.3.2_darwin_arm64.tar.gz.sigstore.json"
+          }
+        }
+      ],
+      "slsaProvenance": {
+        "bundleURL": "https://github.com/conduitio-labs/conduit-connector-sqs/releases/download/v0.3.2/multiple.intoto.jsonl",
+        "predicateType": "https://slsa.dev/provenance/v1"
+      },
+      "deprecated": false
     }
   ]
 }

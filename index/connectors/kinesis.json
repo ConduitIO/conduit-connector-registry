@@ -64,6 +64,63 @@
         "predicateType": "https://slsa.dev/provenance/v1"
       },
       "deprecated": false
+    },
+    {
+      "version": "v0.2.2",
+      "releasedAt": "2026-12-18T04:08:30Z",
+      "minConduitVersion": "0.15.0",
+      "minProtocolVersion": "0.9.0",
+      "artifacts": [
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/kinesis_v0.2.2_linux_amd64.tar.gz",
+          "sha256": "aad12c9b3df1273d507b752609f3675215e046b1d521d928e305728c6679d010",
+          "size": 10090685,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/kinesis_v0.2.2_linux_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/kinesis_v0.2.2_linux_arm64.tar.gz",
+          "sha256": "00423a6df3fe4a41f2f9103dd6288018ce6bb12ff475902e752708c54944f3a3",
+          "size": 9052359,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/kinesis_v0.2.2_linux_arm64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/kinesis_v0.2.2_darwin_amd64.tar.gz",
+          "sha256": "00f2a69a3985a4acc4455b52d869a4f1a1331e4ea70a14e508746340188c12bf",
+          "size": 10332315,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/kinesis_v0.2.2_darwin_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/kinesis_v0.2.2_darwin_arm64.tar.gz",
+          "sha256": "574e5b952d19e985d8593916a3e9deea75a222fe36d496bb7c99b004f0e00e71",
+          "size": 9509765,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/kinesis_v0.2.2_darwin_arm64.tar.gz.sigstore.json"
+          }
+        }
+      ],
+      "slsaProvenance": {
+        "bundleURL": "https://github.com/conduitio-labs/conduit-connector-kinesis/releases/download/v0.2.2/multiple.intoto.jsonl",
+        "predicateType": "https://slsa.dev/provenance/v1"
+      },
+      "deprecated": false
     }
   ]
 }
