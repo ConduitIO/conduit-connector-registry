@@ -1,0 +1,8 @@
+# Changes to the signed index, the signing and intake workflows, and the code that
+# verifies and signs entries need review from the registry maintainer. The main
+# ruleset requires code-owner review, last-push approval and dismisses stale
+# reviews, so an automated author (for example the intake App) cannot approve or
+# merge its own change. See ConduitIO/conduit design doc 20261218-connector-tiers-and-promotion.
+/index/    @devarismeroxa
+/.github/  @devarismeroxa
+/cmd/      @devarismeroxa
