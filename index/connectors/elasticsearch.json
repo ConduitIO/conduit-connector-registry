@@ -291,6 +291,63 @@
         "predicateType": "https://slsa.dev/provenance/v1"
       },
       "deprecated": false
+    },
+    {
+      "version": "v0.8.0",
+      "releasedAt": "2026-12-21T00:26:26.087426392Z",
+      "minConduitVersion": "0.15.0",
+      "minProtocolVersion": "0.9.0",
+      "artifacts": [
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.8.0/elasticsearch_v0.8.0_linux_amd64.tar.gz",
+          "sha256": "6856fe80fd43d8253aa5909e65c108d0c8ba17324004e4147e87823f1f7f1fc4",
+          "size": 14047029,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.8.0/elasticsearch_v0.8.0_linux_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.8.0/elasticsearch_v0.8.0_linux_arm64.tar.gz",
+          "sha256": "01a6f21316923316e9411f3d80a9140ca6747368e9b694de3ad74cec7678292e",
+          "size": 12451655,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.8.0/elasticsearch_v0.8.0_linux_arm64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.8.0/elasticsearch_v0.8.0_darwin_amd64.tar.gz",
+          "sha256": "2ac78f59a01cbd3894a60b01ce8ad187c0b2cfa9cb6ae598b6338ec433618e98",
+          "size": 14385851,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.8.0/elasticsearch_v0.8.0_darwin_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.8.0/elasticsearch_v0.8.0_darwin_arm64.tar.gz",
+          "sha256": "59b095a7c7b11926d91e6bd2f93c35533c7acb21269f068b7cf9af1fabff0bd6",
+          "size": 13187611,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.8.0/elasticsearch_v0.8.0_darwin_arm64.tar.gz.sigstore.json"
+          }
+        }
+      ],
+      "slsaProvenance": {
+        "bundleURL": "https://github.com/ConduitIO/conduit-connector-elasticsearch/releases/download/v0.8.0/multiple.intoto.jsonl",
+        "predicateType": "https://slsa.dev/provenance/v1"
+      },
+      "deprecated": false
     }
   ]
 }
