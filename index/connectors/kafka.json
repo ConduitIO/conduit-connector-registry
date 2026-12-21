@@ -770,6 +770,63 @@
     "predicateType": "https://slsa.dev/provenance/v1"
    },
    "deprecated": false
+  },
+  {
+   "version": "v0.21.1",
+   "releasedAt": "2026-12-21T19:19:28.674833522Z",
+   "minConduitVersion": "0.15.0",
+   "minProtocolVersion": "0.9.0",
+   "artifacts": [
+    {
+     "os": "linux",
+     "arch": "amd64",
+     "kind": "standalone",
+     "url": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.21.1/kafka_v0.21.1_linux_amd64.tar.gz",
+     "sha256": "7478dcc7d02649f4fbfeaf1e22cc64554f6ebeb76e257eb2f954429b36ed8e09",
+     "size": 10482698,
+     "signature": {
+      "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.21.1/kafka_v0.21.1_linux_amd64.tar.gz.sigstore.json"
+     }
+    },
+    {
+     "os": "linux",
+     "arch": "arm64",
+     "kind": "standalone",
+     "url": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.21.1/kafka_v0.21.1_linux_arm64.tar.gz",
+     "sha256": "43b73bc5fc4f529ec64ca6fdbee38f68c74edec7d1cebcc26d3dae7455ceb947",
+     "size": 9408576,
+     "signature": {
+      "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.21.1/kafka_v0.21.1_linux_arm64.tar.gz.sigstore.json"
+     }
+    },
+    {
+     "os": "darwin",
+     "arch": "amd64",
+     "kind": "standalone",
+     "url": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.21.1/kafka_v0.21.1_darwin_amd64.tar.gz",
+     "sha256": "ba334be0635981acf1d47b9e4a85de4a229a35e8e6fdfc1b77ed529eadd507a0",
+     "size": 10712619,
+     "signature": {
+      "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.21.1/kafka_v0.21.1_darwin_amd64.tar.gz.sigstore.json"
+     }
+    },
+    {
+     "os": "darwin",
+     "arch": "arm64",
+     "kind": "standalone",
+     "url": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.21.1/kafka_v0.21.1_darwin_arm64.tar.gz",
+     "sha256": "489e3d1a0f3b254591bf4b571fd02cec6e3a795b6565e7ba2508f0f9bca76a94",
+     "size": 9851458,
+     "signature": {
+      "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.21.1/kafka_v0.21.1_darwin_arm64.tar.gz.sigstore.json"
+     }
+    }
+   ],
+   "slsaProvenance": {
+    "bundleURL": "https://github.com/ConduitIO/conduit-connector-kafka/releases/download/v0.21.1/multiple.intoto.jsonl",
+    "predicateType": "https://slsa.dev/provenance/v1"
+   },
+   "deprecated": false
   }
  ]
 }
