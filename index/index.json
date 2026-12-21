@@ -7137,11 +7137,80 @@
             "version": "v0.1.1"
           }
         ]
+      },
+      {
+        "license": "Apache-2.0",
+        "name": "vitess",
+        "publisher": {
+          "expectedIdentityPattern": "^https://github\\.com/conduitio-labs/conduit-connector-vitess/\\.github/workflows/publish\\.yml@refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "expectedOIDCIssuer": "https://token.actions.githubusercontent.com"
+        },
+        "repository": "https://github.com/conduitio-labs/conduit-connector-vitess",
+        "tier": "community",
+        "versions": [
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "2874e0b8d5b2ef9627c3c6f46571c83f2c45254f22e08398b3ae3ef5418ec347",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.0/vitess_v0.2.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 13006697,
+                "url": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.0/vitess_v0.2.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "81d7cbd3f5fd10ca4064545f629f3cafa2a0c8ca79e3c183405b0fa6c0b89296",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.0/vitess_v0.2.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 11560097,
+                "url": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.0/vitess_v0.2.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "85a73e5efb57805ae6a90dc7e8e4d0c3880d1f6a788027971d307be8ed382329",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.0/vitess_v0.2.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 13280970,
+                "url": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.0/vitess_v0.2.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "33d4883f9167fb89918a8d581d1c4359c7725a2e3d17757104ea493fcfe82560",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.0/vitess_v0.2.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 12116685,
+                "url": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.0/vitess_v0.2.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-12-21T11:24:47Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.2.0"
+          }
+        ]
       }
     ],
     "index": {
-      "timestamp": "2026-12-21T08:06:30Z",
-      "version": 40
+      "timestamp": "2026-12-21T11:49:46Z",
+      "version": 41
     },
     "processors": [
       {
@@ -7332,7 +7401,7 @@
       "role": "root",
       "keyId": "sha256:d657c2717760931c3771ec151e88fc143642b5c73ce79a3665fbf0f37f009795",
       "algorithm": "ed25519",
-      "signature": "stpjSVf0C8USE5pf48/5bqYTG290LdXRO5Ve+7JdCvsV7113TO9mWGk1bVUVVJY5+x7Fnp9PMaccLx2s5AkVAA=="
+      "signature": "8tOV9tYtP0eqjRwZwfEJPMn60sbQk//E02kVqW2DwwYVwryZnKgMgHuDlw2sbQp2zeqcug2vkDpYkph4zbbZDw=="
     }
   ]
 }
