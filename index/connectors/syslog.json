@@ -119,6 +119,63 @@
         "predicateType": "https://slsa.dev/provenance/v1"
       },
       "deprecated": false
+    },
+    {
+      "version": "v0.1.2",
+      "releasedAt": "2026-12-21T19:19:28.408196073Z",
+      "minConduitVersion": "0.15.0",
+      "minProtocolVersion": "0.9.0",
+      "artifacts": [
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-syslog/releases/download/v0.1.2/syslog_v0.1.2_linux_amd64.tar.gz",
+          "sha256": "922fe7171c7d9871e1ed375b148e5627fba52c65a840ee1e8ef86d51502a66d6",
+          "size": 8502696,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-syslog/releases/download/v0.1.2/syslog_v0.1.2_linux_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-syslog/releases/download/v0.1.2/syslog_v0.1.2_linux_arm64.tar.gz",
+          "sha256": "96079059bbf5aff0e4e653f53fdaf7393dd8829e43f7e8803708c1ff16670c89",
+          "size": 7627413,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-syslog/releases/download/v0.1.2/syslog_v0.1.2_linux_arm64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-syslog/releases/download/v0.1.2/syslog_v0.1.2_darwin_amd64.tar.gz",
+          "sha256": "6ac601835bad4f0c6940273ccf8b868574e3ddbaa070c493a548500d9cd706ea",
+          "size": 8694680,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-syslog/releases/download/v0.1.2/syslog_v0.1.2_darwin_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-syslog/releases/download/v0.1.2/syslog_v0.1.2_darwin_arm64.tar.gz",
+          "sha256": "004829299f5c9285a157cfb050ec8cc920924ddc4053c61cb7901ec2d5e504ce",
+          "size": 7996829,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-syslog/releases/download/v0.1.2/syslog_v0.1.2_darwin_arm64.tar.gz.sigstore.json"
+          }
+        }
+      ],
+      "slsaProvenance": {
+        "bundleURL": "https://github.com/ConduitIO/conduit-connector-syslog/releases/download/v0.1.2/multiple.intoto.jsonl",
+        "predicateType": "https://slsa.dev/provenance/v1"
+      },
+      "deprecated": false
     }
   ]
 }
