@@ -32,5 +32,6 @@
   },
   "s3": "s3",
   "sqs": "sqs",
-  "syslog": "syslog"
+  "syslog": "syslog",
+  "vitess": "vitess"
 }
