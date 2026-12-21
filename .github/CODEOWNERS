@@ -3,6 +3,7 @@
 # ruleset requires code-owner review, last-push approval and dismisses stale
 # reviews, so an automated author (for example the intake App) cannot approve or
 # merge its own change. See ConduitIO/conduit design doc 20261218-connector-tiers-and-promotion.
+*          @devarismeroxa
 /index/    @devarismeroxa
 /.github/  @devarismeroxa
 /cmd/      @devarismeroxa
