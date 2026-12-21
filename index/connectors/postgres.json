@@ -1711,6 +1711,63 @@
         "predicateType": "https://slsa.dev/provenance/v1"
       },
       "deprecated": false
+    },
+    {
+      "version": "v0.28.0",
+      "releasedAt": "2026-12-21T00:23:50.279474731Z",
+      "minConduitVersion": "0.15.0",
+      "minProtocolVersion": "0.9.0",
+      "artifacts": [
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.28.0/postgres_v0.28.0_linux_amd64.tar.gz",
+          "sha256": "ebc85c2c5890b7515323563e7784b3df30a8619c03b4d7d9546d8dfe6cc84315",
+          "size": 10024419,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.28.0/postgres_v0.28.0_linux_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.28.0/postgres_v0.28.0_linux_arm64.tar.gz",
+          "sha256": "3ff0d524ba97419266e6faec21c1d705d7fbae2c24f64646c067f9fdcd6eec6b",
+          "size": 9000206,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.28.0/postgres_v0.28.0_linux_arm64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.28.0/postgres_v0.28.0_darwin_amd64.tar.gz",
+          "sha256": "70dd922cb92efc251064a0ccc4385fa6647f6fd40f9cda98990bcf60895ad86c",
+          "size": 10254343,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.28.0/postgres_v0.28.0_darwin_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.28.0/postgres_v0.28.0_darwin_arm64.tar.gz",
+          "sha256": "dfc140be4cc1103e815cc71096c8e395ea81dfb6c3107c6ce11474d8724e9ff5",
+          "size": 9443571,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.28.0/postgres_v0.28.0_darwin_arm64.tar.gz.sigstore.json"
+          }
+        }
+      ],
+      "slsaProvenance": {
+        "bundleURL": "https://github.com/ConduitIO/conduit-connector-postgres/releases/download/v0.28.0/multiple.intoto.jsonl",
+        "predicateType": "https://slsa.dev/provenance/v1"
+      },
+      "deprecated": false
     }
   ]
 }
