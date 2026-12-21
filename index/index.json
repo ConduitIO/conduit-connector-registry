@@ -1702,6 +1702,63 @@
               "predicateType": "https://slsa.dev/provenance/v1"
             },
             "version": "v0.7.1"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "48912646a5b22df720cb4c31aef4976532a8c0559440f0abbb7a68f4a22cbb77",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-http/releases/download/v0.7.2/http_v0.7.2_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 10936403,
+                "url": "https://github.com/ConduitIO/conduit-connector-http/releases/download/v0.7.2/http_v0.7.2_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "e533af3c48e787eea0f15e380f3e85bdc8e4f05e682da6e1560f1d8b5976e3c4",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-http/releases/download/v0.7.2/http_v0.7.2_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 9839917,
+                "url": "https://github.com/ConduitIO/conduit-connector-http/releases/download/v0.7.2/http_v0.7.2_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "e2fac5acac99e97614992a6274aa0243627e718afafe7ee377b940af5de1e09f",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-http/releases/download/v0.7.2/http_v0.7.2_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 11153178,
+                "url": "https://github.com/ConduitIO/conduit-connector-http/releases/download/v0.7.2/http_v0.7.2_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "a3eb8ef3d87a4dff1030b89aad54dc5b564abc8b966285fe85f6061f3fa932e9",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-http/releases/download/v0.7.2/http_v0.7.2_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 10280750,
+                "url": "https://github.com/ConduitIO/conduit-connector-http/releases/download/v0.7.2/http_v0.7.2_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-12-21T07:24:40.533482593Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-http/releases/download/v0.7.2/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.7.2"
           }
         ]
       },
@@ -7026,8 +7083,8 @@
       }
     ],
     "index": {
-      "timestamp": "2026-12-21T07:08:08Z",
-      "version": 38
+      "timestamp": "2026-12-21T07:38:53Z",
+      "version": 39
     },
     "processors": [
       {
@@ -7218,7 +7275,7 @@
       "role": "root",
       "keyId": "sha256:d657c2717760931c3771ec151e88fc143642b5c73ce79a3665fbf0f37f009795",
       "algorithm": "ed25519",
-      "signature": "II3NYKq5Y9NSbYSmzA7xOnhKLoHnnLwZir5pTeDMFIKQyNipOsEC9EttZYY6AlZMNO1kGL8wA5Dr5Cq577yOBQ=="
+      "signature": "bhcycaiygTK4K2bnTyLSPp6eOfFiDOvDm8yyidI6mlFDLF0gUIAQceVN6vJbaZWKqw/5UikpUt2lSwQ7Jh8WBA=="
     }
   ]
 }
