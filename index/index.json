@@ -128,6 +128,73 @@
         ]
       },
       {
+        "name": "clickhouse",
+        "publisher": {
+          "expectedIdentityPattern": "^https://github\\.com/ConduitIO/conduit-connector-clickhouse/\\.github/workflows/publish\\.yml@refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "expectedOIDCIssuer": "https://token.actions.githubusercontent.com"
+        },
+        "repository": "https://github.com/ConduitIO/conduit-connector-clickhouse",
+        "versions": [
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "b0d74b96663c042edc778466a0fb5414411f93438f72450bbae4c6d0d50f7f88",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.0/clickhouse_v0.2.0_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 10272901,
+                "url": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.0/clickhouse_v0.2.0_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "68fe379889a48c3b477684693d84eeefbb828906045e3bf093e65f1c9552f958",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.0/clickhouse_v0.2.0_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 9250753,
+                "url": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.0/clickhouse_v0.2.0_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "49c2c14ccdda8bf3e7d7f54fb98b51292b559a7239ccd4748d0e06c0404175d9",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.0/clickhouse_v0.2.0_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 10513928,
+                "url": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.0/clickhouse_v0.2.0_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "dada01f02a18c534e39918661c0ec11c67d05843d932303f1e0bf3b8351082a3",
+                "signature": {
+                  "bundleURL": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.0/clickhouse_v0.2.0_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 9711918,
+                "url": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.0/clickhouse_v0.2.0_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-12-21T06:33:50.221777713Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.0/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.2.0"
+          }
+        ]
+      },
+      {
         "name": "elasticsearch",
         "publisher": {
           "expectedIdentityPattern": "^https://github\\.com/ConduitIO/conduit-connector-elasticsearch/\\.github/workflows/publish\\.yml@refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+$",
@@ -6959,8 +7026,8 @@
       }
     ],
     "index": {
-      "timestamp": "2026-12-21T01:17:41Z",
-      "version": 37
+      "timestamp": "2026-12-21T07:08:08Z",
+      "version": 38
     },
     "processors": [
       {
@@ -7151,7 +7218,7 @@
       "role": "root",
       "keyId": "sha256:d657c2717760931c3771ec151e88fc143642b5c73ce79a3665fbf0f37f009795",
       "algorithm": "ed25519",
-      "signature": "iZ5uSmrsYyLOvDc6YIsJbWjMV/Mw8T35ERCVetQ5f2e0HvTkC/NemiUA1CGsowqcqPdeE0AwZS1yqt3ANYPBCA=="
+      "signature": "II3NYKq5Y9NSbYSmzA7xOnhKLoHnnLwZir5pTeDMFIKQyNipOsEC9EttZYY6AlZMNO1kGL8wA5Dr5Cq577yOBQ=="
     }
   ]
 }
