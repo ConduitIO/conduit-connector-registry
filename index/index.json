@@ -3675,6 +3675,63 @@
               "predicateType": "https://slsa.dev/provenance/v1"
             },
             "version": "v0.1.1"
+          },
+          {
+            "artifacts": [
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "e2f9cc45e3a282f65ee0693c86dc2621b5ccfdfa7d569f9c1d163cc871edc392",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-neo4j/releases/download/v0.1.2/neo4j_v0.1.2_linux_amd64.tar.gz.sigstore.json"
+                },
+                "size": 7526180,
+                "url": "https://github.com/conduitio-labs/conduit-connector-neo4j/releases/download/v0.1.2/neo4j_v0.1.2_linux_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "linux",
+                "sha256": "ae47f576087e9734dd2a72404fab7667707d74da0958a75ae4f62305620152d5",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-neo4j/releases/download/v0.1.2/neo4j_v0.1.2_linux_arm64.tar.gz.sigstore.json"
+                },
+                "size": 6756948,
+                "url": "https://github.com/conduitio-labs/conduit-connector-neo4j/releases/download/v0.1.2/neo4j_v0.1.2_linux_arm64.tar.gz"
+              },
+              {
+                "arch": "amd64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "32694acd67809500aef33c756603f4880ff13ef8f42045aa7188ee8f34c5d774",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-neo4j/releases/download/v0.1.2/neo4j_v0.1.2_darwin_amd64.tar.gz.sigstore.json"
+                },
+                "size": 7703028,
+                "url": "https://github.com/conduitio-labs/conduit-connector-neo4j/releases/download/v0.1.2/neo4j_v0.1.2_darwin_amd64.tar.gz"
+              },
+              {
+                "arch": "arm64",
+                "kind": "standalone",
+                "os": "darwin",
+                "sha256": "fae5dd6b518ca6457b08d537d1f4af2b47606d64f2630e70488b72a9cdafcbbd",
+                "signature": {
+                  "bundleURL": "https://github.com/conduitio-labs/conduit-connector-neo4j/releases/download/v0.1.2/neo4j_v0.1.2_darwin_arm64.tar.gz.sigstore.json"
+                },
+                "size": 7091446,
+                "url": "https://github.com/conduitio-labs/conduit-connector-neo4j/releases/download/v0.1.2/neo4j_v0.1.2_darwin_arm64.tar.gz"
+              }
+            ],
+            "deprecated": false,
+            "minConduitVersion": "0.15.0",
+            "minProtocolVersion": "0.9.0",
+            "releasedAt": "2026-12-21T00:22:02Z",
+            "slsaProvenance": {
+              "bundleURL": "https://github.com/conduitio-labs/conduit-connector-neo4j/releases/download/v0.1.2/multiple.intoto.jsonl",
+              "predicateType": "https://slsa.dev/provenance/v1"
+            },
+            "version": "v0.1.2"
           }
         ]
       },
@@ -6902,8 +6959,8 @@
       }
     ],
     "index": {
-      "timestamp": "2026-12-21T00:57:22Z",
-      "version": 36
+      "timestamp": "2026-12-21T01:17:41Z",
+      "version": 37
     },
     "processors": [
       {
@@ -7094,7 +7151,7 @@
       "role": "root",
       "keyId": "sha256:d657c2717760931c3771ec151e88fc143642b5c73ce79a3665fbf0f37f009795",
       "algorithm": "ed25519",
-      "signature": "RbZ3Ww90Psy+dLDU8OxYzKYpRBnCMiBJSm2fPh2NFYxGpj5NaMjQLEaUkhkyaQhamCeeu1Ne8RFdFPVtBaclAA=="
+      "signature": "iZ5uSmrsYyLOvDc6YIsJbWjMV/Mw8T35ERCVetQ5f2e0HvTkC/NemiUA1CGsowqcqPdeE0AwZS1yqt3ANYPBCA=="
     }
   ]
 }
