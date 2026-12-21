@@ -125,6 +125,63 @@
         "predicateType": "https://slsa.dev/provenance/v1"
       },
       "deprecated": false
+    },
+    {
+      "version": "v0.4.1",
+      "releasedAt": "2026-12-21T19:39:58Z",
+      "minConduitVersion": "0.15.0",
+      "minProtocolVersion": "0.9.0",
+      "artifacts": [
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.1/mongo_v0.4.1_linux_amd64.tar.gz",
+          "sha256": "6bc18d3240615935d679d05352ba745aa521c15df312140a6f6c46af115396d1",
+          "size": 9908032,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.1/mongo_v0.4.1_linux_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.1/mongo_v0.4.1_linux_arm64.tar.gz",
+          "sha256": "09d364c2ce8ba64dc166021f8e524cc91b49dade130645b943b33b4a35732332",
+          "size": 8880413,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.1/mongo_v0.4.1_linux_arm64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.1/mongo_v0.4.1_darwin_amd64.tar.gz",
+          "sha256": "a0cd2123d974616735fe221772be2b966d4ab98241b70e0cfe3462c53c7f8b79",
+          "size": 10132518,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.1/mongo_v0.4.1_darwin_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.1/mongo_v0.4.1_darwin_arm64.tar.gz",
+          "sha256": "bdfbe777b81272d7966f7c75e82582bd9e30a16f7b52ed5120c2812efbc3bd71",
+          "size": 9303911,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.1/mongo_v0.4.1_darwin_arm64.tar.gz.sigstore.json"
+          }
+        }
+      ],
+      "slsaProvenance": {
+        "bundleURL": "https://github.com/ConduitIO/conduit-connector-mongo/releases/download/v0.4.1/multiple.intoto.jsonl",
+        "predicateType": "https://slsa.dev/provenance/v1"
+      },
+      "deprecated": false
     }
   ]
 }
