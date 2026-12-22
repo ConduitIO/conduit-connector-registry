@@ -62,6 +62,63 @@
         "predicateType": "https://slsa.dev/provenance/v1"
       },
       "deprecated": false
+    },
+    {
+      "version": "v0.2.1",
+      "releasedAt": "2026-12-22T02:06:06.226111405Z",
+      "minConduitVersion": "0.15.0",
+      "minProtocolVersion": "0.9.0",
+      "artifacts": [
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.1/clickhouse_v0.2.1_linux_amd64.tar.gz",
+          "sha256": "a07bbe247e18b0246b1751123043a644ce653b7e3639ae44496f3cd8c76b87e3",
+          "size": 10839625,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.1/clickhouse_v0.2.1_linux_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.1/clickhouse_v0.2.1_linux_arm64.tar.gz",
+          "sha256": "64e546d312582514f28c4b2a36904675f392471ffe034bc03b153554aeae5b00",
+          "size": 9750635,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.1/clickhouse_v0.2.1_linux_arm64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.1/clickhouse_v0.2.1_darwin_amd64.tar.gz",
+          "sha256": "67276d9f39973e72f51e03950269bcf6110159fdbd036eb59440fad4b273ac82",
+          "size": 11084526,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.1/clickhouse_v0.2.1_darwin_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.1/clickhouse_v0.2.1_darwin_arm64.tar.gz",
+          "sha256": "4a509c425c434946ce79ec9455e979711a4495f6feb8d0d210f23b9db137623d",
+          "size": 10228913,
+          "signature": {
+            "bundleURL": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.1/clickhouse_v0.2.1_darwin_arm64.tar.gz.sigstore.json"
+          }
+        }
+      ],
+      "slsaProvenance": {
+        "bundleURL": "https://github.com/ConduitIO/conduit-connector-clickhouse/releases/download/v0.2.1/multiple.intoto.jsonl",
+        "predicateType": "https://slsa.dev/provenance/v1"
+      },
+      "deprecated": false
     }
   ]
 }
