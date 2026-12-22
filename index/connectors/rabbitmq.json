@@ -121,6 +121,63 @@
         "predicateType": "https://slsa.dev/provenance/v1"
       },
       "deprecated": false
+    },
+    {
+      "version": "v0.4.3",
+      "releasedAt": "2026-12-22T01:57:03Z",
+      "minConduitVersion": "0.15.0",
+      "minProtocolVersion": "0.9.0",
+      "artifacts": [
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.3/rabbitmq_v0.4.3_linux_amd64.tar.gz",
+          "sha256": "1ba66029fa3db9c1a73bcec27151a7499822f009d78f1c964fdeabc70f0d4a21",
+          "size": 8471225,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.3/rabbitmq_v0.4.3_linux_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.3/rabbitmq_v0.4.3_linux_arm64.tar.gz",
+          "sha256": "f918b94c03b14e41aa3c1bb094b254a1f587c247c901d92818aee17c7d1849e5",
+          "size": 7596731,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.3/rabbitmq_v0.4.3_linux_arm64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.3/rabbitmq_v0.4.3_darwin_amd64.tar.gz",
+          "sha256": "5c4273d3553ba2b7d8fc4b9a52f9e1cc6740c89dfbdc211b4f9b54482482a854",
+          "size": 8668453,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.3/rabbitmq_v0.4.3_darwin_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.3/rabbitmq_v0.4.3_darwin_arm64.tar.gz",
+          "sha256": "9658b0ee56c78025bccdf2fcb6aa465e07aeb7e73e17f5b08ac2cccad8facdcb",
+          "size": 7967044,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.3/rabbitmq_v0.4.3_darwin_arm64.tar.gz.sigstore.json"
+          }
+        }
+      ],
+      "slsaProvenance": {
+        "bundleURL": "https://github.com/conduitio-labs/conduit-connector-rabbitmq/releases/download/v0.4.3/multiple.intoto.jsonl",
+        "predicateType": "https://slsa.dev/provenance/v1"
+      },
+      "deprecated": false
     }
   ]
 }
