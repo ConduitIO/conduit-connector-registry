@@ -64,6 +64,63 @@
         "predicateType": "https://slsa.dev/provenance/v1"
       },
       "deprecated": false
+    },
+    {
+      "version": "v0.2.2",
+      "releasedAt": "2026-12-22T04:54:17Z",
+      "minConduitVersion": "0.15.0",
+      "minProtocolVersion": "0.9.0",
+      "artifacts": [
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.2/vitess_v0.2.2_linux_amd64.tar.gz",
+          "sha256": "8ad6000a6e3e828cf7b9942f98618828a605b99cee3449d3b6625141278e76e8",
+          "size": 13085527,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.2/vitess_v0.2.2_linux_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.2/vitess_v0.2.2_linux_arm64.tar.gz",
+          "sha256": "6567b8c60a8ce42402adfd3845c24ae3a4c1c05d01b680dffc1b85ed0e873292",
+          "size": 11627844,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.2/vitess_v0.2.2_linux_arm64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.2/vitess_v0.2.2_darwin_amd64.tar.gz",
+          "sha256": "c7fa18e4847603bba9f4b525abb2da0887b9d2e4a75a584e519c8db79332e31b",
+          "size": 13357002,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.2/vitess_v0.2.2_darwin_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.2/vitess_v0.2.2_darwin_arm64.tar.gz",
+          "sha256": "1a951f81b4d1232389ffdc35b6e151dd7f1266a95b3ffd687bc5bb31b5fb381b",
+          "size": 12188148,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.2/vitess_v0.2.2_darwin_arm64.tar.gz.sigstore.json"
+          }
+        }
+      ],
+      "slsaProvenance": {
+        "bundleURL": "https://github.com/conduitio-labs/conduit-connector-vitess/releases/download/v0.2.2/multiple.intoto.jsonl",
+        "predicateType": "https://slsa.dev/provenance/v1"
+      },
+      "deprecated": false
     }
   ]
 }
