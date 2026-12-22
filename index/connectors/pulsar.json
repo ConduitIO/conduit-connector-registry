@@ -121,6 +121,63 @@
         "predicateType": "https://slsa.dev/provenance/v1"
       },
       "deprecated": false
+    },
+    {
+      "version": "v0.1.3",
+      "releasedAt": "2026-12-22T01:56:58Z",
+      "minConduitVersion": "0.15.0",
+      "minProtocolVersion": "0.9.0",
+      "artifacts": [
+        {
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.3/pulsar_v0.1.3_linux_amd64.tar.gz",
+          "sha256": "351fbc9134965e84a84581da1d2b9cd058d913f7df39c8c66ffca9220b729850",
+          "size": 11129789,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.3/pulsar_v0.1.3_linux_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.3/pulsar_v0.1.3_linux_arm64.tar.gz",
+          "sha256": "3e2ae25b7b1139a03d7141232e16ca1a1deec14a5a1fc0dded976dc57c3a38a7",
+          "size": 9964781,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.3/pulsar_v0.1.3_linux_arm64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "amd64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.3/pulsar_v0.1.3_darwin_amd64.tar.gz",
+          "sha256": "50a85ed9b85c37c4006ee2f91b79b8d0513b005cefd970db3956448e5e53e4bf",
+          "size": 11369723,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.3/pulsar_v0.1.3_darwin_amd64.tar.gz.sigstore.json"
+          }
+        },
+        {
+          "os": "darwin",
+          "arch": "arm64",
+          "kind": "standalone",
+          "url": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.3/pulsar_v0.1.3_darwin_arm64.tar.gz",
+          "sha256": "0ec8f6bde140ca437bf8f2862742db136c54423a2c5e10a4d293d149e98eb159",
+          "size": 10434958,
+          "signature": {
+            "bundleURL": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.3/pulsar_v0.1.3_darwin_arm64.tar.gz.sigstore.json"
+          }
+        }
+      ],
+      "slsaProvenance": {
+        "bundleURL": "https://github.com/conduitio-labs/conduit-connector-pulsar/releases/download/v0.1.3/multiple.intoto.jsonl",
+        "predicateType": "https://slsa.dev/provenance/v1"
+      },
+      "deprecated": false
     }
   ]
 }
